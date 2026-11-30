@@ -93,6 +93,20 @@ Consequências:
 
 Um viés de 0,2 K equivale a ~0,012 kg/h. Integrado 24 h/dia, isso gera um consumo fantasma de ~9 kg/mês, quase um P13. O padrão de uso intermitente fornece longos períodos sem consumo em que $T\to T_\infty$. Nesses períodos o viés entre o sensor da parede e o sensor do ar pode ser medido e removido (**auto-zero**). Como o que importa é a diferença entre sensores, a calibração relativa vale mais que a exatidão absoluta.
 
+O auto-zero deve ser feito **por ajuste do modelo com $\dot m = 0$**, e não pela simples comparação $T_s \approx T_\infty$. Dois efeitos impedem essa comparação direta:
+- **Recuperação incompleta:** com $\tau\approx2$ h, após 8 h sem uso ainda resta $e^{-4}\approx1{,}8\%$ do desvio inicial.
+- **Atraso térmico:** o ar esfria de madrugada e o líquido acompanha com atraso de aproximadamente $\dot T_\infty\,\tau$. Com 0,5 K/h, isso dá ~1 K, bem acima do viés que se quer medir.
+
+No ajuste, mantém-se o termo $C\,dT/dt$ do balanço e o viés é o resíduo constante entre o sensor e o modelo. Com o zero diário, o consumo fantasma passa a depender só da precisão de cada zero. A deriva do sensor de um dia para o outro é desprezível.
+
+| Situação | Viés efetivo | Consumo fantasma |
+|---|---|---|
+| Sem correção | 0,2 K | ~9 kg/mês |
+| Auto-zero diário com precisão de 0,02 K | 0,02 K | ~0,9 kg/mês |
+| Auto-zero diário com precisão de 0,005 K | 0,005 K | ~0,2 kg/mês |
+
+O resíduo que sobrar é limitado pelas âncoras absolutas de massa da Seção 6 (nível e $C$).
+
 ### 4.4 Radiação solar
 
 A recomendação de manter o recipiente **à sombra** (já usual por segurança) elimina o maior distúrbio. Restam efeitos lentos (horas): radiação difusa, superfícies do abrigo aquecidas e ciclo diário do ar. Um sensor de referência protegido permite incorporá-los ao modelo.
@@ -180,7 +194,7 @@ A balança é adequada como **referência de laboratório**, embora seja inviáv
 | Tipo | Itens |
 |---|---|
 | **Simulado no notebook** (dados sintéticos, modelo 1D, propano puro, $h$ constante) | erros de PINN direta e inversa, erro do bônus com 6 h, 1 h e viés de 0,2 K; $\tau\approx2$ h; $\Delta T_{eq}\approx3{,}2$ K; ~27 milhões de passos explícitos |
-| **Estimativa de ordem de grandeza** (contas de verificação, não simuladas) | $h_{conv}\approx2{,}1$ e $h_{rad}\approx5{,}4$ W/(m²K); fração radiativa ~70%; consumo fantasma ~9 kg/mês; espalhamento axial ~10 cm (aço) e ~1 cm (compósito); pulso de ~0,3 W e tabela de K/W; $C$ cheio e com 2 kg; 1 kg ≈ 2 cm de nível; contraste passivo de "alguns kelvin" |
+| **Estimativa de ordem de grandeza** (contas de verificação, não simuladas) | $h_{conv}\approx2{,}1$ e $h_{rad}\approx5{,}4$ W/(m²K); fração radiativa ~70%; consumo fantasma ~9 kg/mês **sem correção** (motiva o auto-zero; com zero diário de 0,02 K, ~0,9 kg/mês); atraso térmico noturno ~1 K; espalhamento axial ~10 cm (aço) e ~1 cm (compósito); pulso de ~0,3 W e tabela de K/W; $C$ cheio e com 2 kg; 1 kg ≈ 2 cm de nível; contraste passivo de "alguns kelvin" |
 | **A confirmar em fonte primária** | limite de potência para componentes pequenos da ABNT NBR IEC 60079-11 (da ordem de 1,3 W para T4); classificação de área de centrais de GLP (ABNT NBR 13523 e NBR IEC 60079-10-1); requisitos INMETRO para equipamentos Ex; emissividade da pintura padrão; capacidade de vaporização natural por tipo de recipiente |
 | **Conhecimento de campo do autor** (premissas de mercado, não demonstradas) | inviabilidade da balança em recipientes transportáveis; tanques comerciais em abrigos; padrão de consumo residencial concentrado; repintura padronizada a cada reenvase; condensação como indicador de subdimensionamento |
 
