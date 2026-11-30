@@ -1,0 +1,454 @@
+<title>PINN do Botijão P13</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: uma coluna de leitura que desce como o próprio processo; cada etapa tem texto + analogia + trecho de código lado a lado no desktop, empilhados no celular.
+   Paleta: aço frio (o botijão que esfria ao evaporar) com um único tom quente para o ambiente T∞. */
+:root{
+  --bg:#F2F5F7;
+  --surface:#FFFFFF;
+  --ink:#14222C;
+  --muted:#56656F;
+  --line:#D3DCE2;
+  --frost:#1D6AA3;      /* acento: frio / incógnita */
+  --frost-soft:#E2EDF5;
+  --heat:#B85A17;       /* ambiente T∞ / física */
+  --heat-soft:#F6E7DB;
+  --ok:#2E7D4F;
+  --bad:#B23A3A;
+  --code-bg:#0F1B24;
+  --code-fg:#D9E4EC;
+  --code-com:#7F97A8;
+  --code-kw:#7FC1F0;
+  --code-num:#F0B27A;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D161D; --surface:#14212B; --ink:#E4ECF1; --muted:#9AAAB5; --line:#25343F;
+    --frost:#6DB3E8; --frost-soft:#16304A; --heat:#E8955A; --heat-soft:#3A2414;
+    --ok:#6CC795; --bad:#EE8080;
+    --code-bg:#08111A; --code-fg:#D9E4EC; --code-com:#6F8797; --code-kw:#8CCBF5; --code-num:#F3BE8C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D161D; --surface:#14212B; --ink:#E4ECF1; --muted:#9AAAB5; --line:#25343F;
+  --frost:#6DB3E8; --frost-soft:#16304A; --heat:#E8955A; --heat-soft:#3A2414;
+  --ok:#6CC795; --bad:#EE8080;
+  --code-bg:#08111A; --code-fg:#D9E4EC; --code-com:#6F8797; --code-kw:#8CCBF5; --code-num:#F3BE8C;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:var(--f-body); font-size:16px; line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:0 64px;
+}
+.wrap{max-width:1080px; margin:0 auto}
+h1,h2,h3{font-family:var(--f-display); text-wrap:balance; margin:0; line-height:1.1}
+p{margin:0}
+code{font-family:var(--f-mono); font-size:.9em}
+.eyebrow{font-family:var(--f-mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted)}
+
+/* ---------- Hero ---------- */
+.hero{display:grid; grid-template-columns:1.05fr 1fr; gap:40px; align-items:center; padding-block:56px 40px}
+.hero h1{font-size:clamp(34px, 5.4vw, 58px); font-weight:800; letter-spacing:-.02em}
+.hero h1 em{font-style:normal; color:var(--frost)}
+.hero .lede{margin-top:18px; font-size:18px; color:var(--muted); max-width:52ch}
+.hero .facts{display:flex; flex-wrap:wrap; gap:8px; margin-top:22px}
+.chip{font-family:var(--f-mono); font-size:12.5px; padding:5px 10px; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--ink); font-variant-numeric:tabular-nums}
+.chip b{color:var(--frost); font-weight:500}
+.chip.heat b{color:var(--heat)}
+.chart-card{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px 14px 10px; min-width:0}
+.chart-card figcaption{font-size:13px; color:var(--muted); margin-top:6px; padding-inline:6px}
+#chart{width:100%; height:auto; display:block}
+
+/* ---------- Pipeline ---------- */
+.pipeline{margin-block:8px 48px}
+.pipe-row{display:flex; flex-wrap:wrap; align-items:stretch; gap:10px}
+.pipe{flex:1 1 150px; min-width:0; border:1px solid var(--line); background:var(--surface); border-radius:10px; padding:12px 14px; text-decoration:none; color:inherit; transition:border-color .15s, transform .15s}
+.pipe:hover,.pipe:focus-visible{border-color:var(--frost); transform:translateY(-2px); outline:none}
+.pipe .n{font-family:var(--f-mono); font-size:12px; color:var(--frost)}
+.pipe .t{display:block; font-family:var(--f-display); font-weight:700; font-size:16px; margin-top:2px}
+.pipe .s{display:block; font-size:13px; color:var(--muted); line-height:1.4; margin-top:2px}
+.pipe.phase{border-style:dashed}
+
+/* ---------- Steps ---------- */
+.step{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:28px 36px; padding-block:40px; border-top:1px solid var(--line)}
+.step-head{grid-column:1 / -1; display:flex; align-items:baseline; gap:16px}
+.step-num{font-family:var(--f-display); font-weight:800; font-size:44px; line-height:1; color:var(--frost); font-variant-numeric:tabular-nums; min-width:1.4ch}
+.step-head h2{font-size:clamp(24px, 3vw, 32px); font-weight:700; letter-spacing:-.01em}
+.step-head .eyebrow{display:block; margin-bottom:4px}
+.explain{display:flex; flex-direction:column; gap:16px; min-width:0}
+.explain p{max-width:62ch}
+.analogy{background:var(--heat-soft); border-radius:12px; padding:14px 16px; display:grid; grid-template-columns:auto 1fr; gap:4px 12px}
+.analogy .tag{grid-row:span 2; font-family:var(--f-mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--heat); writing-mode:vertical-rl; transform:rotate(180deg); border-left:2px solid var(--heat); padding-left:6px}
+.analogy strong{font-family:var(--f-display); font-size:17px}
+.analogy p{font-size:15px}
+.why{font-size:14.5px; color:var(--muted); border-left:2px solid var(--frost); padding-left:12px}
+.why b{color:var(--ink)}
+.eq{font-family:var(--f-mono); font-size:15px; background:var(--frost-soft); color:var(--ink); padding:10px 14px; border-radius:8px; overflow-x:auto; white-space:nowrap}
+.eq .h{color:var(--heat)}
+.eq .f{color:var(--frost); font-weight:500}
+
+.code{min-width:0; display:flex; flex-direction:column; gap:8px}
+.code .label{font-family:var(--f-mono); font-size:12px; color:var(--muted)}
+pre{margin:0; background:var(--code-bg); color:var(--code-fg); border-radius:12px; padding:16px 18px; overflow-x:auto; font-family:var(--f-mono); font-size:13px; line-height:1.6; tab-size:4}
+pre .c{color:var(--code-com); font-style:italic}
+pre .k{color:var(--code-kw)}
+pre .n{color:var(--code-num)}
+
+/* ---------- Trap & results ---------- */
+.trap{margin-top:8px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:24px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px}
+.trap h3{font-size:22px}
+.trap p{color:var(--muted); margin-top:8px}
+.tbl-wrap{overflow-x:auto; min-width:0}
+table{border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; font-size:14.5px}
+th,td{text-align:left; padding:10px 10px; border-bottom:1px solid var(--line); vertical-align:top}
+th{font-family:var(--f-mono); font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:500}
+td.v{font-family:var(--f-mono); white-space:nowrap}
+.pill{display:inline-block; font-family:var(--f-mono); font-size:11.5px; padding:2px 8px; border-radius:999px; border:1px solid currentColor}
+.pill.ok{color:var(--ok)} .pill.bad{color:var(--bad)}
+
+.recap{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; margin-top:40px}
+.recap div{border-top:3px solid var(--frost); padding-top:12px}
+.recap div:nth-child(2){border-color:var(--heat)}
+.recap div:nth-child(3){border-color:var(--ink)}
+.recap h3{font-size:18px}
+.recap p{font-size:14.5px; color:var(--muted); margin-top:6px}
+footer{margin-top:48px; font-size:13px; color:var(--muted)}
+
+@media (max-width: 860px){
+  .hero,.step,.trap{grid-template-columns:minmax(0,1fr)}
+  .hero{padding-block:36px 28px; gap:28px}
+  .recap{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion: reduce){ .pipe{transition:none} .pipe:hover{transform:none} }
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <div>
+    <span class="eyebrow">Rede neural informada pela física · problema inverso</span>
+    <h1>Quanto gás sai do botijão, <em>medindo só a temperatura?</em></h1>
+    <p class="lede">Quando o GLP evapora, ele rouba calor do botijão e a parede esfria. Uma PINN olha para essa queda de temperatura, respeita a equação do balanço de energia e descobre a vazão mássica que causou o resfriamento.</p>
+    <div class="facts">
+      <span class="chip">incógnita <b>ṁ</b> (kg/h)</span>
+      <span class="chip">τ = <b>3167 s</b> (0,88 h)</span>
+      <span class="chip heat">T∞ = <b>25 °C</b></span>
+      <span class="chip">25 leituras · <b>6 h</b></span>
+    </div>
+  </div>
+  <figure class="chart-card" style="margin:0">
+    <svg id="chart" viewBox="0 0 520 320" role="img" aria-label="Temperatura do botijão caindo de 25 para cerca de 23 graus em 6 horas, com 25 medições do sensor em torno da curva exata."></svg>
+    <figcaption>Leituras do sensor (pontos, ruído de ±0,03 °C) e curva exata para ṁ = 0,20 kg/h. A queda de cerca de 2 °C é a “assinatura” da vazão.</figcaption>
+  </figure>
+</header>
+
+<nav class="pipeline" aria-label="Etapas do processo">
+  <span class="eyebrow" style="display:block;margin-bottom:10px">O caminho, em oito etapas</span>
+  <div class="pipe-row">
+    <a class="pipe" href="#fisica"><span class="n">01</span><span class="t">Física</span><span class="s">balanço de energia</span></a>
+    <a class="pipe" href="#dados"><span class="n">02</span><span class="t">Dados</span><span class="s">o que o sensor vê</span></a>
+    <a class="pipe" href="#adim"><span class="n">03</span><span class="t">Adimensionalizar</span><span class="s">tudo na mesma escala</span></a>
+    <a class="pipe" href="#rede"><span class="n">04</span><span class="t">Rede + ṁ</span><span class="s">o aprendiz e o botão</span></a>
+    <a class="pipe" href="#perda"><span class="n">05</span><span class="t">Perda</span><span class="s">dois juízes</span></a>
+    <a class="pipe phase" href="#adam"><span class="n">06</span><span class="t">Adam</span><span class="s">exploração</span></a>
+    <a class="pipe phase" href="#lbfgs"><span class="n">07</span><span class="t">L-BFGS</span><span class="s">acabamento fino</span></a>
+    <a class="pipe" href="#resultado"><span class="n">08</span><span class="t">Resultado</span><span class="s">e a armadilha</span></a>
+  </div>
+</nav>
+
+<!-- 01 -->
+<section class="step" id="fisica">
+  <div class="step-head"><span class="step-num">01</span><div><span class="eyebrow">O modelo</span><h2>A física do botijão que esfria</h2></div></div>
+  <div class="explain">
+    <p>O botijão troca calor com o ar por convecção e perde calor para evaporar o GLP. O balanço de energia vira uma EDO de primeira ordem:</p>
+    <div class="eq">τ · dT/dt + (T − <span class="h">T∞</span>) + ΔT<sub>eq</sub>(<span class="f">ṁ</span>) = 0</div>
+    <p>A constante de tempo <code>τ = C/(hA)</code> diz o quão “lento” é o botijão. O termo <code>ΔT<sub>eq</sub> = ṁ·h<sub>fg</sub>/(hA)</code> diz quantos graus abaixo do ambiente ele vai parar. Achar ṁ é achar esse degrau.</p>
+    <div class="analogy"><span class="tag">analogia</span><strong>Suor na pele</strong><p>Quando você sua, a evaporação tira calor do corpo. Quanto mais suor evapora, mais fresca fica a pele. Pela temperatura da pele dá para estimar quanto você está suando. Aqui o GLP é o suor e o botijão é a pele.</p></div>
+  </div>
+  <div class="code">
+    <span class="label">Parâmetros conhecidos</span>
+<pre><code>C_total = 37500.0    # capacidade térmica [J/K]
+h_ext   = 8.0        # convecção [W/(m²·K)]
+A_ext   = 1.48       # área externa [m²]
+h_fg    = 425000.0   # calor latente [J/kg]
+T_inf   = 25.0       # ambiente [°C]
+
+tau_s   = C_total / (h_ext * A_ext)   # ≈ 3167 s
+t_max_s = 6.0 * 3600.0                # 6 h</code></pre>
+    <p class="why"><b>Por que importa:</b> tudo aqui é conhecido e medido. A única incógnita é ṁ. É isso que faz o problema ser <i>inverso</i>: conhecemos o efeito (a temperatura) e procuramos a causa (a vazão).</p>
+  </div>
+</section>
+
+<!-- 02 -->
+<section class="step" id="dados">
+  <div class="step-head"><span class="step-num">02</span><div><span class="eyebrow">A evidência</span><h2>Dados sintéticos com ruído de sensor</h2></div></div>
+  <div class="explain">
+    <p>Para saber se o método funciona, geramos dados a partir de uma resposta conhecida (ṁ = 0,20 kg/h) usando a solução analítica da EDO. Depois somamos ruído gaussiano de σ = 0,03 °C, como faria um termopar real.</p>
+    <div class="analogy"><span class="tag">analogia</span><strong>Prova com gabarito</strong><p>Antes de usar um método em campo, o professor aplica uma prova cujo gabarito ele já conhece. Se a PINN acertar 0,20 aqui, dá para confiar nela quando o gabarito não existir.</p></div>
+  </div>
+  <div class="code">
+    <span class="label">Gerando as leituras</span>
+<pre><code>m_dot_real_kgh  = 0.20
+delta_T_eq_real = (m_dot_real_kgh/3600 * h_fg) / (h_ext * A_ext)  # ≈ 1,99 °C
+T_eq_real       = T_inf - delta_T_eq_real                         # ≈ 23,0 °C
+
+t_obs_s     = np.linspace(0, t_max_s, 25)
+T_obs_exato = T_eq_real + (T_i - T_eq_real) * np.exp(-t_obs_s / tau_s)
+
+np.random.seed(42)
+T_obs = T_obs_exato + np.random.normal(0, 0.03, size=t_obs_s.shape)</code></pre>
+    <p class="why"><b>Por que importa:</b> sem ruído o problema fica fácil demais. Com ruído, a rede precisa da física para não “perseguir” cada oscilação do sensor.</p>
+  </div>
+</section>
+
+<!-- 03 -->
+<section class="step" id="adim">
+  <div class="step-head"><span class="step-num">03</span><div><span class="eyebrow">A virada de chave</span><h2>Adimensionalizar: colocar tudo na mesma escala</h2></div></div>
+  <div class="explain">
+    <p>Em unidades físicas, a temperatura vale cerca de 25, o tempo vai até 21600 e a derivada é da ordem de 0,0001. A rede e o otimizador sofrem com escalas tão diferentes. Trocamos de variáveis:</p>
+    <div class="eq">s = t/t<sub>max</sub> &nbsp;·&nbsp; θ = (T − <span class="h">T∞</span>)/ΔT<sub>ref</sub> &nbsp;→&nbsp; Π<sub>τ</sub>·dθ/ds + θ + Π<sub>q</sub>(<span class="f">ṁ</span>) = 0</div>
+    <p>Agora θ, s, Π<sub>τ</sub> ≈ 0,15 e Π<sub>q</sub> ≈ 1 têm ordem de grandeza parecida. A escala ΔT<sub>ref</sub> vem do próprio sensor, então nenhuma informação sobre a resposta entra no modelo.</p>
+    <div class="analogy"><span class="tag">analogia</span><strong>Converter moedas antes de somar</strong><p>Somar 25 reais com 21600 ienes e 0,0001 bitcoin dá um número sem sentido. Primeiro tudo vira a mesma moeda. Adimensionalizar é fazer o câmbio das grandezas físicas antes de entregá-las à rede.</p></div>
+  </div>
+  <div class="code">
+    <span class="label">Escalas e números adimensionais</span>
+<pre><code>dT_ref = np.max(np.abs(T_obs - T_inf))   # escala vem dos DADOS
+Pi_tau = tau_s / t_max_s                 # ≈ 0,147
+
+def Pi_q(m_dot_kgh):
+    """ΔT_eq / ΔT_ref: força da evaporação."""
+    return (m_dot_kgh/3600 * h_fg) / (h_ext * A_ext * dT_ref)
+
+s_obs     = t_obs_s / t_max_s
+theta_obs = (T_obs - T_inf) / dT_ref</code></pre>
+    <p class="why"><b>Por que importa:</b> foi isso que tirou o resultado de 0,1677 e levou a 0,2000. Veja a armadilha na etapa 08.</p>
+  </div>
+</section>
+
+<!-- 04 -->
+<section class="step" id="rede">
+  <div class="step-head"><span class="step-num">04</span><div><span class="eyebrow">O modelo treinável</span><h2>A rede neural e o botão ṁ</h2></div></div>
+  <div class="explain">
+    <p>A rede recebe o tempo s e devolve θ(s): uma curva suave que ela vai moldar. Três camadas ocultas de 32 neurônios com <code>tanh</code>, que é suave e derivável, como a física exige.</p>
+    <p>A vazão ṁ entra como um <code>nn.Parameter</code>: um número a mais que o otimizador ajusta junto com os pesos. Ela começa propositalmente errada, em 0,05 kg/h.</p>
+    <div class="analogy"><span class="tag">analogia</span><strong>O aprendiz e o botão do forno</strong><p>A rede é um aprendiz desenhando a curva de temperatura. O ṁ é o botão do forno que ele não vê. A cada tentativa, ele ajusta o desenho e o botão, até que os dois contem a mesma história.</p></div>
+    <p class="why"><b>Glorot (Xavier) com ganho 5/3:</b> sorteia os pesos iniciais na faixa certa para a tanh, para que o sinal não exploda nem desapareça entre as camadas. É como regular o volume das caixas antes do show: nem estourado, nem mudo.</p>
+  </div>
+  <div class="code">
+    <span class="label">Arquitetura</span>
+<pre><code>class PINNInversa(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(1, 32),  nn.Tanh(),
+            nn.Linear(32, 32), nn.Tanh(),
+            nn.Linear(32, 32), nn.Tanh(),
+            nn.Linear(32, 1),
+        )
+        ganho = nn.init.calculate_gain("tanh")   # 5/3
+        for c in self.net:
+            if isinstance(c, nn.Linear):
+                nn.init.xavier_uniform_(c.weight, gain=ganho)
+                nn.init.zeros_(c.bias)
+
+        # incógnita treinável, chute errado de propósito
+        self.m_dot_kgh = nn.Parameter(torch.tensor([0.05]))
+
+    def forward(self, s):
+        return self.net(s)                  # θ(s)
+
+    def temperatura(self, s):
+        return T_inf + dT_ref * self.forward(s)   # volta para °C</code></pre>
+  </div>
+</section>
+
+<!-- 05 -->
+<section class="step" id="perda">
+  <div class="step-head"><span class="step-num">05</span><div><span class="eyebrow">O critério</span><h2>A perda: dois juízes avaliando a mesma curva</h2></div></div>
+  <div class="explain">
+    <p><b>Juiz dos dados:</b> a curva passa perto das 25 leituras? <b>Juiz da física:</b> em 100 pontos de colocação, a curva obedece à EDO com o ṁ atual?</p>
+    <p>A derivada dθ/ds vem do <code>torch.autograd.grad</code>: o PyTorch deriva a rede em relação à entrada de forma exata, sem diferenças finitas.</p>
+    <div class="analogy"><span class="tag">analogia</span><strong>Decorar ou entender</strong><p>Um aluno que só decora as respostas (só dados) erra quando a pergunta muda. Um aluno que só sabe a teoria (só física) não sabe qual exercício está resolvendo. A PINN é cobrada nas duas coisas, e só o ṁ certo deixa os dois juízes satisfeitos ao mesmo tempo.</p></div>
+  </div>
+  <div class="code">
+    <span class="label">Função de perda compartilhada</span>
+<pre><code>s_col = torch.linspace(0, 1, 100).unsqueeze(1)
+s_col.requires_grad_(True)
+
+def calcular_perdas():
+    # juiz 1: dados
+    loss_data = torch.mean((model(s_obs_t) - theta_obs_t) ** 2)
+
+    # juiz 2: física (resíduo da EDO)
+    theta = model(s_col)
+    dtheta_ds = torch.autograd.grad(
+        theta, s_col, torch.ones_like(theta), create_graph=True)[0]
+    residuo = Pi_tau * dtheta_ds + theta + Pi_q(model.m_dot_kgh)
+    loss_pde = torch.mean(residuo ** 2)
+
+    return loss_data + loss_pde, loss_data, loss_pde</code></pre>
+    <p class="why"><b>Por que pesos 1 e 1:</b> depois de adimensionalizar, os dois termos já falam a mesma “língua”. Na versão dimensional era preciso multiplicar os dados por 10 para compensar.</p>
+  </div>
+</section>
+
+<!-- 06 -->
+<section class="step" id="adam">
+  <div class="step-head"><span class="step-num">06</span><div><span class="eyebrow">Fase 1 · 6000 épocas</span><h2>Adam: descer a montanha no nevoeiro</h2></div></div>
+  <div class="explain">
+    <p>O Adam olha a inclinação da perda e dá um passo para baixo, guardando um “embalo” (momento) e adaptando o tamanho do passo de cada parâmetro. É robusto para começar longe da resposta.</p>
+    <div class="analogy"><span class="tag">analogia</span><strong>Trilheiro com bastão</strong><p>No nevoeiro, você só sente a inclinação sob os pés. O Adam é o trilheiro experiente: mantém o embalo nas descidas longas e encurta o passo onde o terreno fica irregular. Chega rápido ao vale, mas não pisa no ponto exato do fundo.</p></div>
+  </div>
+  <div class="code">
+    <span class="label">Laço de treino</span>
+<pre><code>optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
+
+for epoch in range(6001):
+    optimizer.zero_grad()
+    loss, ld, lp = calcular_perdas()
+    loss.backward()          # gradiente para pesos E para ṁ
+    optimizer.step()
+    historico_m_dot.append(model.m_dot_kgh.item())</code></pre>
+    <p class="why"><b>No teste:</b> ṁ sai de 0,05 e chega a 0,1996 kg/h na época 2000.</p>
+  </div>
+</section>
+
+<!-- 07 -->
+<section class="step" id="lbfgs">
+  <div class="step-head"><span class="step-num">07</span><div><span class="eyebrow">Fase 2 · refinamento</span><h2>L-BFGS: o acabamento fino</h2></div></div>
+  <div class="explain">
+    <p>O L-BFGS usa a história dos últimos gradientes para estimar a <i>curvatura</i> da perda e saltar quase direto ao fundo do vale. Com a busca em linha <code>strong_wolfe</code>, ele escolhe sozinho o tamanho de cada passo.</p>
+    <div class="analogy"><span class="tag">analogia</span><strong>Lixa grossa, depois lixa fina</strong><p>O Adam é a lixa grossa: tira o excesso rápido. O L-BFGS é a lixa fina: só funciona bem quando a peça já está quase pronta, mas deixa um acabamento que a grossa nunca daria.</p></div>
+    <p class="why"><b>Detalhe que quebra o código:</b> o L-BFGS do PyTorch não aceita grupos de parâmetros. Passe <code>model.parameters()</code> direto. O ṁ já está incluído, porque é um <code>nn.Parameter</code> do modelo.</p>
+  </div>
+  <div class="code">
+    <span class="label">Refinamento</span>
+<pre><code>lbfgs = torch.optim.LBFGS(
+    model.parameters(), lr=1.0, max_iter=500, history_size=50,
+    tolerance_grad=1e-9, tolerance_change=1e-12,
+    line_search_fn="strong_wolfe",
+)
+
+def closure():
+    lbfgs.zero_grad()
+    loss, _, _ = calcular_perdas()
+    loss.backward()
+    return loss
+
+lbfgs.step(closure)   # chama closure várias vezes</code></pre>
+  </div>
+</section>
+
+<!-- 08 -->
+<section class="step" id="resultado" style="grid-template-columns:minmax(0,1fr)">
+  <div class="step-head"><span class="step-num">08</span><div><span class="eyebrow">O veredito</span><h2>Resultado, e a armadilha do mínimo local</h2></div></div>
+
+  <div class="trap">
+    <div>
+      <h3>Por que a versão dimensional parava em 0,1677</h3>
+      <p>A rede começava prevendo cerca de 0 °C enquanto os dados estavam perto de 25 °C. O erro da física era enorme, então a rede correu para satisfazer a EDO primeiro e encontrou uma exponencial perfeita (resíduo de 10⁻¹⁰), mas terminando em 23,33 °C em vez de 23,0 °C. Daí em diante, nem Adam nem L-BFGS conseguiam sair desse vale.</p>
+      <div class="analogy" style="margin-top:14px"><span class="tag">analogia</span><strong>O vale errado</strong><p>É como um trilheiro que desce para o primeiro vale que encontra no nevoeiro. Ele está num fundo, mas não no mais baixo. Adimensionalizar muda o relevo do terreno, e o vale certo passa a ser o caminho natural.</p></div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Versão</th><th>ṁ final</th><th>Erro</th></tr></thead>
+        <tbody>
+          <tr><td>Dimensional, sem ruído</td><td class="v">0,1677 kg/h</td><td><span class="pill bad">−16%</span></td></tr>
+          <tr><td>Adimensional, sem ruído (3 seeds)</td><td class="v">0,2000 kg/h</td><td><span class="pill ok">&lt; 0,01%</span></td></tr>
+          <tr><td>Adimensional, com ruído (3 seeds)</td><td class="v">0,2011 kg/h</td><td><span class="pill ok">0,53%</span></td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:13px;color:var(--muted);margin-top:10px">Testes em CPU com seeds fixas, ṁ real = 0,20 kg/h, chute inicial 0,05 kg/h. O desvio de 0,53% com ruído é o mesmo nas três seeds, então vem dos dados e não da rede.</p>
+    </div>
+  </div>
+
+  <div class="recap">
+    <div><h3>A física guia</h3><p>A EDO impede a rede de inventar qualquer curva que passe pelos pontos e amarra o formato da curva ao ṁ.</p></div>
+    <div><h3>A escala decide</h3><p>Adimensionalizar não é detalhe estético: foi o que separou um erro de 16% de um erro de 0,5%.</p></div>
+    <div><h3>Dois otimizadores, dois papéis</h3><p>Adam para chegar perto a partir de um chute ruim, L-BFGS para cravar o valor.</p></div>
+  </div>
+</section>
+
+<footer>Botijão P13 · PINN inversa em PyTorch · Dados sintéticos com ṁ real = 0,20 kg/h e ruído σ = 0,03 °C.</footer>
+</div>
+
+<script>
+// ---------- realce simples de Python ----------
+(function(){
+  const kw = /\b(def|class|return|for|in|if|import|from|as|self|super|range|isinstance)\b/g;
+  document.querySelectorAll("pre code").forEach(el=>{
+    const lines = el.textContent.split("\n").map(line=>{
+      let code = line, com = "";
+      const i = line.indexOf("#");
+      if(i>=0){ code = line.slice(0,i); com = line.slice(i); }
+      const esc = s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      let c = esc(code)
+        .replace(/("[^"]*")/g,'<span class="n">$1</span>')
+        .replace(kw,'<span class="k">$1</span>')
+        .replace(/\b(\d+\.?\d*(?:e-?\d+)?)\b/g,'<span class="n">$1</span>');
+      return c + (com ? '<span class="c">'+esc(com)+'</span>' : "");
+    });
+    el.innerHTML = lines.join("\n");
+  });
+})();
+
+// ---------- gráfico de temperatura ----------
+(function(){
+  const svg = document.getElementById("chart");
+  const NS = "http://www.w3.org/2000/svg";
+  const W=520,H=320, m={l:46,r:16,t:16,b:40};
+  const tau=3167.23, Teq=23.00582, Ti=25, tmax=6;
+  const pts=[25.015,24.503,24.155,23.902,23.639,23.48,23.416,23.302,23.197,23.177,23.108,23.079,23.079,22.998,22.991,23.017,22.997,23.031,22.991,22.972,23.057,23.004,23.012,22.966,22.992];
+  const y0=22.8,y1=25.2;
+  const X=h=>m.l+(h/tmax)*(W-m.l-m.r);
+  const Y=T=>m.t+(1-(T-y0)/(y1-y0))*(H-m.t-m.b);
+  const el=(n,a,txt)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;};
+  const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  function draw(){
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    const line=css("--line"), muted=css("--muted"), frost=css("--frost"), heat=css("--heat"), ink=css("--ink");
+    // grade e eixo y
+    for(let T=23;T<=25;T+=0.5){
+      el("line",{x1:m.l,x2:W-m.r,y1:Y(T),y2:Y(T),stroke:line,"stroke-width":1});
+      el("text",{x:m.l-8,y:Y(T)+4,"text-anchor":"end","font-size":11,fill:muted,"font-family":"IBM Plex Mono, monospace"},T.toFixed(1).replace(".",","));
+    }
+    for(let h=0;h<=6;h++){
+      el("text",{x:X(h),y:H-m.b+18,"text-anchor":"middle","font-size":11,fill:muted,"font-family":"IBM Plex Mono, monospace"},h+" h");
+    }
+    el("text",{x:m.l,y:H-6,"font-size":11,fill:muted,"font-family":"IBM Plex Sans, sans-serif"},"tempo");
+    el("text",{x:12,y:m.t+8,"font-size":11,fill:muted,"font-family":"IBM Plex Sans, sans-serif",transform:"rotate(-90 12 "+(m.t+8)+")","text-anchor":"end"},"°C");
+    // T∞ e T_eq
+    el("line",{x1:m.l,x2:W-m.r,y1:Y(25),y2:Y(25),stroke:heat,"stroke-width":1.2,"stroke-dasharray":"4 4"});
+    el("text",{x:W-m.r,y:Y(25)-6,"text-anchor":"end","font-size":11,fill:heat,"font-family":"IBM Plex Mono, monospace"},"T∞ = 25 °C");
+    el("line",{x1:m.l,x2:W-m.r,y1:Y(Teq),y2:Y(Teq),stroke:frost,"stroke-width":1,"stroke-dasharray":"2 4"});
+    el("text",{x:W-m.r,y:Y(Teq)+16,"text-anchor":"end","font-size":11,fill:frost,"font-family":"IBM Plex Mono, monospace"},"T_eq ≈ 23,0 °C");
+    // ΔT_eq bracket
+    const bx=X(4.6);
+    el("line",{x1:bx,x2:bx,y1:Y(25)+3,y2:Y(Teq)-3,stroke:ink,"stroke-width":1});
+    el("text",{x:bx+6,y:(Y(25)+Y(Teq))/2+4,"font-size":12,fill:ink,"font-family":"IBM Plex Mono, monospace"},"ΔT_eq ≈ 1,99 °C ∝ ṁ");
+    // curva exata
+    let d="";
+    for(let i=0;i<=120;i++){const h=i/120*tmax;const T=Teq+(Ti-Teq)*Math.exp(-h*3600/tau);d+=(i?"L":"M")+X(h).toFixed(1)+" "+Y(T).toFixed(1);}
+    el("path",{d,fill:"none",stroke:frost,"stroke-width":2.4});
+    // pontos
+    pts.forEach((T,i)=>{const h=i*tmax/24;el("circle",{cx:X(h),cy:Y(T),r:3.6,fill:heat,stroke:css("--surface"),"stroke-width":1.2});});
+  }
+  draw();
+  try{
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change",draw);
+    new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+  }catch(e){}
+})();
+</script>

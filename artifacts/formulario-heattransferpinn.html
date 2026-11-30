@@ -1,0 +1,397 @@
+<title>Formulário HeatTransferPINN</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: formulário de consulta. Barra fixa com busca e filtros por tipo; seções por aula; cada linha = rótulo + equação + etiqueta de tipo. */
+:root{
+  --bg:#F3F6F7; --surface:#FFFFFF; --ink:#152127; --muted:#5A6A72; --line:#D6DFE3;
+  --accent:#0B6E79; --accent-soft:#DDEFF1;
+  --t-edp:#0B6E79; --t-cc:#2457A6; --t-ci:#A2620A; --t-sol:#2F7A3E; --t-disc:#5D6770;
+  --t-adim:#7A3E9C; --t-pinn:#B23A5A; --t-nn:#8A5A12; --t-def:#40525C;
+  --f-head:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1518; --surface:#152126; --ink:#E3ECEF; --muted:#94A6AE; --line:#263840;
+  --accent:#5CC3CD; --accent-soft:#16343A;
+  --t-edp:#5CC3CD; --t-cc:#7FA8EC; --t-ci:#E3A852; --t-sol:#7CC98A; --t-disc:#A3AEB6;
+  --t-adim:#C59BE0; --t-pinn:#F08AA5; --t-nn:#D9AE6A; --t-def:#A8BAC3;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1518; --surface:#152126; --ink:#E3ECEF; --muted:#94A6AE; --line:#263840;
+  --accent:#5CC3CD; --accent-soft:#16343A;
+  --t-edp:#5CC3CD; --t-cc:#7FA8EC; --t-ci:#E3A852; --t-sol:#7CC98A; --t-disc:#A3AEB6;
+  --t-adim:#C59BE0; --t-pinn:#F08AA5; --t-nn:#D9AE6A; --t-def:#A8BAC3;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{padding-block:28px 18px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--f-head);font-weight:700;font-size:clamp(28px,4.4vw,40px);line-height:1.08;margin:6px 0 10px;text-wrap:balance}
+.lede{color:var(--muted);max-width:68ch;margin:0}
+.lede b{color:var(--ink);font-weight:600}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-block:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding-block:10px}
+#q{flex:1 1 220px;min-width:0;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+#q:focus-visible,.chip:focus-visible,.toc a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--f-mono);font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent-soft);color:var(--ink);border-color:var(--accent)}
+.chip .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
+.count{font-family:var(--f-mono);font-size:12px;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;padding-block:14px 4px}
+.toc a{font-size:13px;color:var(--accent);text-decoration:none}
+.toc a:hover{text-decoration:underline}
+main{padding-block:8px 56px}
+section.aula{padding-top:26px}
+section.aula>h2{font-family:var(--f-head);font-weight:700;font-size:22px;margin:0 0 2px;text-wrap:balance}
+section.aula>.src{font-family:var(--f-mono);font-size:12px;color:var(--muted);margin-bottom:10px;word-break:break-all}
+h3.grp{font-family:var(--f-body);font-weight:600;font-size:14px;color:var(--muted);margin:18px 0 6px;letter-spacing:.02em}
+.eq{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--surface)}
+.eq:first-of-type{border-top:1px solid var(--line)}
+.eq .lab{font-size:13.5px;color:var(--ink);min-width:0}
+.eq .lab small{display:block;color:var(--muted);font-size:12px}
+.eq .m{min-width:0;overflow-x:auto;overflow-y:hidden;padding-block:2px}
+.tag{font-family:var(--f-mono);font-size:11px;letter-spacing:.04em;padding:2px 7px;border-radius:4px;border:1px solid currentColor;white-space:nowrap;justify-self:end}
+.t-edp{color:var(--t-edp)}.t-cc{color:var(--t-cc)}.t-ci{color:var(--t-ci)}.t-sol{color:var(--t-sol)}.t-disc{color:var(--t-disc)}
+.t-adim{color:var(--t-adim)}.t-pinn{color:var(--t-pinn)}.t-nn{color:var(--t-nn)}.t-def{color:var(--t-def)}
+.note{font-size:13px;color:var(--muted);margin:6px 0 0;max-width:72ch}
+.empty{padding:24px 0;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding-block:18px 36px;font-size:13px;color:var(--muted)}
+@media (max-width:680px){
+  .eq{grid-template-columns:minmax(0,1fr) auto}
+  .eq .lab{grid-column:1/2}
+  .eq .tag{grid-column:2/3;grid-row:1}
+  .eq .m{grid-column:1/-1}
+}
+</style>
+
+<header class="top"><div class="wrap">
+  <div class="eyebrow">UFABC · Tópicos Especiais de Energia · Transferência de Calor com PINNs</div>
+  <h1>Equações e condições do repositório HeatTransferPINN</h1>
+  <p class="lede">Todas as equações governantes, condições de contorno e iniciais, soluções analíticas, discretizações e formulações de PINN que aparecem nos notebooks e nos PDFs das aulas. Extraído do commit <b>f841dc3</b> (17/11/2026). Use os filtros para ver só as <b>condições</b> ou só as <b>equações governantes</b>.</p>
+  <nav class="toc" id="toc" aria-label="Aulas"></nav>
+</div></header>
+
+<div class="bar"><div class="wrap">
+  <input id="q" type="search" placeholder="Buscar (ex.: Biot, Robin, Blasius, resíduo)" aria-label="Buscar equações">
+  <div class="chips" id="chips" role="group" aria-label="Filtrar por tipo"></div>
+  <span class="count" id="count"></span>
+</div></div>
+
+<main><div class="wrap" id="conteudo"></div></main>
+
+<footer><div class="wrap">
+  Fontes: notebooks em <code>Aulas_Notebooks/</code> e PDFs das Aulas 06 e 07 do repositório github.com/Paulo-de-Souza/HeatTransferPINN. A Lista 2 e o enunciado do projeto reutilizam as equações das Aulas 03 e 05, indicadas nas seções correspondentes. Exemplos numéricos de passo a passo (valores intermediários de matrizes, vetores de η) foram agrupados para não repetir a mesma equação.
+</div></footer>
+
+<script>
+const TIPOS = {
+  edp:["Equação governante","t-edp"], cc:["Condição de contorno","t-cc"], ci:["Condição inicial","t-ci"],
+  sol:["Solução analítica","t-sol"], disc:["Discretização / numérico","t-disc"], adim:["Adimensional / normalização","t-adim"],
+  pinn:["PINN: resíduo e perda","t-pinn"], nn:["Rede neural / otimização","t-nn"], def:["Definição / dado","t-def"]
+};
+const R = String.raw;
+// [aula, grupo, rótulo, tipo, latex]
+const AULAS = [
+ {id:"a00", t:"Aula 00 · Introdução com DeepXDE", src:"Aula00_Introducao/Aula00_HeatDeepXDE.ipynb", itens:[
+  ["Equação do calor (direto)","Calor 1D","edp",R`\frac{\partial u}{\partial t}=\alpha\frac{\partial^2 u}{\partial x^2},\quad x\in[0,1],\ t\in[0,1]`],
+  ["Dirichlet homogênea","Calor 1D","cc",R`u(0,t)=u(1,t)=0`],
+  ["Condição inicial senoidal","Calor 1D","ci",R`u(x,0)=\sin\left(\frac{n\pi x}{L}\right),\quad 0<x<L,\ n=1,2,\dots`],
+  ["Solução exata","Calor 1D","sol",R`u(x,t)=\exp\left(\frac{-n^2\pi^2\alpha t}{L^2}\right)\sin\left(\frac{n\pi x}{L}\right)`],
+  ["Difusão com fonte","Difusão 1D","edp",R`\frac{\partial y}{\partial t}=\frac{\partial^2 y}{\partial x^2}-e^{-t}\left(\sin(\pi x)-\pi^2\sin(\pi x)\right),\quad x\in[-1,1],\ t\in[0,1]`],
+  ["Condição inicial","Difusão 1D","ci",R`y(x,0)=\sin(\pi x)`],
+  ["Dirichlet","Difusão 1D","cc",R`y(-1,t)=y(1,t)=0`],
+  ["Solução de referência","Difusão 1D","sol",R`y=e^{-t}\sin(\pi x)`],
+  ["Calor com k desconhecido (inverso)","Inverso: parâmetro k","edp",R`\frac{\partial T}{\partial t}=k\frac{\partial^2 T}{\partial x^2},\quad x\in[0,1],\ t\in[0,1]`],
+  ["Condição inicial","Inverso: parâmetro k","ci",R`T(x,0)=\sin(\pi x)`],
+  ["Dirichlet","Inverso: parâmetro k","cc",R`T(0,t)=T(1,t)=0`],
+  ["Solução de referência (k = 0,4)","Inverso: parâmetro k","sol",R`T(x,t)=e^{-0.4\pi^2 t}\sin(\pi x)`],
+  ["Difusão com C desconhecido (inverso)","Inverso: parâmetro C","edp",R`\frac{\partial y}{\partial t}=C\frac{\partial^2 y}{\partial x^2}-e^{-t}\left(\sin(\pi x)-\pi^2\sin(\pi x)\right)`],
+  ["Condição inicial","Inverso: parâmetro C","ci",R`y(x,0)=\sin(\pi x)`],
+  ["Dirichlet","Inverso: parâmetro C","cc",R`y(-1,t)=y(1,t)=0`]
+ ]},
+ {id:"a03p0", t:"Aula 03 · Parte 0 · Diferenças finitas", src:"Aula03/Aula03_Parte0_DiferencasFinitas.ipynb", itens:[
+  ["Taylor para frente","Série de Taylor","disc",R`f(x_i+h)=f(x_i)+hf'(x_i)+\frac{h^2}{2}f''(x_i)+\mathcal{O}(h^3)`],
+  ["Taylor para trás","Série de Taylor","disc",R`f(x_i-h)=f(x_i)-hf'(x_i)+\frac{h^2}{2}f''(x_i)+\mathcal{O}(h^3)`],
+  ["1ª derivada, forward","Primeira derivada","disc",R`f'(x_i)\approx\frac{f_{i+1}-f_i}{h}`],
+  ["1ª derivada, backward","Primeira derivada","disc",R`f'(x_i)\approx\frac{f_i-f_{i-1}}{h}`],
+  ["1ª derivada, central","Primeira derivada","disc",R`f'(x_i)\approx\frac{f_{i+1}-f_{i-1}}{2h}`],
+  ["2ª derivada, forward","Segunda derivada","disc",R`f''(x_i)\approx\frac{f_{i+2}-2f_{i+1}+f_i}{h^2}`],
+  ["2ª derivada, backward","Segunda derivada","disc",R`f''(x_i)\approx\frac{f_i-2f_{i-1}+f_{i-2}}{h^2}`],
+  ["2ª derivada, central","Segunda derivada","disc",R`f''(x_i)\approx\frac{f_{i+1}-2f_i+f_{i-1}}{h^2}`],
+  ["Funções de teste 1D","Verificação","def",R`f(x)=\sin x,\qquad f'(x)=\cos x,\qquad f''(x)=-\sin x`],
+  ["Derivadas centrais em 2D","Extensão 2D","disc",R`\left.\frac{\partial f}{\partial x}\right|_{i,j}\approx\frac{f_{i+1,j}-f_{i-1,j}}{2\Delta x},\qquad \left.\frac{\partial f}{\partial y}\right|_{i,j}\approx\frac{f_{i,j+1}-f_{i,j-1}}{2\Delta y}`],
+  ["Segundas derivadas em 2D","Extensão 2D","disc",R`\left.\frac{\partial^2 f}{\partial x^2}\right|_{i,j}\approx\frac{f_{i+1,j}-2f_{i,j}+f_{i-1,j}}{\Delta x^2},\qquad \left.\frac{\partial^2 f}{\partial y^2}\right|_{i,j}\approx\frac{f_{i,j+1}-2f_{i,j}+f_{i,j-1}}{\Delta y^2}`],
+  ["Função de teste 2D","Verificação","def",R`f=\sin x\cos y,\quad f_x=\cos x\cos y,\quad f_y=-\sin x\sin y,\quad \nabla^2 f=-2\sin x\cos y`],
+  ["Laplaciano discreto (5 pontos)","Extensão 2D","disc",R`\nabla^2 f_{i,j}\approx\frac{f_{i+1,j}-2f_{i,j}+f_{i-1,j}}{\Delta x^2}+\frac{f_{i,j+1}-2f_{i,j}+f_{i,j-1}}{\Delta y^2}`],
+  ["Laplaciano, malha uniforme","Extensão 2D","disc",R`\nabla^2 f_{i,j}\approx\frac{f_{i+1,j}+f_{i-1,j}-4f_{i,j}+f_{i,j+1}+f_{i,j-1}}{h^2}`],
+  ["Problema-modelo","Da EDO ao sistema linear","edp",R`u''(x)=-2,\qquad 0\le x\le 1`],
+  ["Dirichlet","Da EDO ao sistema linear","cc",R`u(0)=0,\qquad u(1)=0`],
+  ["Solução analítica","Da EDO ao sistema linear","sol",R`u(x)=x(1-x)`],
+  ["Equação discreta nos pontos internos","Da EDO ao sistema linear","disc",R`\frac{u_{i-1}-2u_i+u_{i+1}}{h^2}=-2`],
+  ["Sistema com 3 incógnitas (h = 1/4)","Da EDO ao sistema linear","disc",R`\begin{bmatrix}-2&1&0\\1&-2&1\\0&1&-2\end{bmatrix}\begin{bmatrix}u_1\\u_2\\u_3\end{bmatrix}=\begin{bmatrix}-2h^2\\-2h^2\\-2h^2\end{bmatrix}\ \Rightarrow\ u_1=\tfrac{3}{16},\ u_2=\tfrac14,\ u_3=\tfrac{3}{16}`],
+  ["Forma geral e matriz tridiagonal","Da EDO ao sistema linear","disc",R`\mathbf{A}\mathbf{u}=\mathbf{b},\qquad \mathbf{A}=\begin{bmatrix}-2&1&&\\1&-2&\ddots&\\&\ddots&\ddots&1\\&&1&-2\end{bmatrix}`]
+ ]},
+ {id:"a03p1", t:"Aula 03 · Parte 1 · Condução 1D estacionária", src:"Aula03/Aula03_Parte1_1D_Estacionario.ipynb", note:"Base dos Exercícios 1 e 2 da Lista 2 e da Opção 1 do projeto.", itens:[
+  ["Condução 1D sem geração","Sem geração","edp",R`\frac{d}{dx}\left(k\frac{dT}{dx}\right)=0\ \ \Rightarrow\ \ \frac{d^2T}{dx^2}=0`],
+  ["Solução geral","Sem geração","sol",R`T(x)=c_1x+c_2`],
+  ["Dirichlet nas faces","Sem geração","cc",R`T(0)=T_{s,1},\qquad T(L)=T_{s,2}`],
+  ["Perfil linear","Sem geração","sol",R`T(x)=\left(\frac{T_{s,2}-T_{s,1}}{L}\right)x+T_{s,1}`],
+  ["Malha","Sem geração","disc",R`x_i=i\Delta x,\qquad \Delta x=\frac{L}{N-1}`],
+  ["Diferença central e equação nodal","Sem geração","disc",R`\left.\frac{d^2T}{dx^2}\right|_{x_i}\approx\frac{T_{i-1}-2T_i+T_{i+1}}{\Delta x^2}\ \Rightarrow\ T_{i-1}-2T_i+T_{i+1}=0`],
+  ["Contornos impostos na malha","Sem geração","cc",R`T_0=T_{s,1},\qquad T_{N-1}=T_{s,2}`],
+  ["Condução 1D com geração","Com geração","edp",R`\frac{\partial}{\partial x}\left(k\frac{\partial T}{\partial x}\right)+\dot q=0\ \ \Rightarrow\ \ \frac{d^2T}{dx^2}+\frac{\dot q}{k}=0`],
+  ["Solução geral","Com geração","sol",R`T(x)=-\frac{\dot q x^2}{2k}+c_1x+c_2`],
+  ["Dirichlet em x = ±L","Com geração","cc",R`T(-L)=T_{s,1},\qquad T(L)=T_{s,2}`],
+  ["Constantes","Com geração","sol",R`c_1=\frac{T_{s,2}-T_{s,1}}{2L},\qquad c_2=\frac{\dot qL^2}{2k}+\frac{T_{s,2}+T_{s,1}}{2}`],
+  ["Perfil parabólico","Com geração","sol",R`T(x)=\frac{\dot qL^2}{2k}\left(1-\frac{x^2}{L^2}\right)+\frac{T_{s,2}-T_{s,1}}{2L}x+\frac{T_{s,2}+T_{s,1}}{2}`],
+  ["Equação nodal com geração","Com geração","disc",R`T_{i-1}-2T_i+T_{i+1}=-\frac{\dot q}{k}\Delta x^2`],
+  ["Dados da parede composta","Parede composta (A + B)","def",R`L_A=50\ \text{mm},\ k_A=75;\quad L_B=20\ \text{mm},\ k_B=150\ \tfrac{\text{W}}{\text{m K}};\quad \dot q=1{,}5\times10^6\ \tfrac{\text{W}}{\text{m}^3};\quad T_\infty=30\,^\circ\text{C};\ h_\infty=1000\ \tfrac{\text{W}}{\text{m}^2\text{K}}`],
+  ["Fluxo gerado por área","Parede composta (A + B)","sol",R`q''=\dot qL_A`],
+  ["Superfície externa, interface e máximo","Parede composta (A + B)","sol",R`T_2=T_\infty+\frac{q''}{h_\infty},\qquad T_1=T_2+\frac{q''L_B}{k_B},\qquad T_0=T_1+\frac{\dot qL_A^2}{2k_A}`],
+  ["Perfil no material A","Parede composta (A + B)","sol",R`T_A(x)=T_0-\frac{\dot qx^2}{2k_A},\qquad 0\le x\le L_A`],
+  ["Perfil no material B","Parede composta (A + B)","sol",R`T_B(x)=T_1-\frac{q''}{k_B}(x-L_A),\qquad L_A\le x\le L_A+L_B`],
+  ["Forma conservativa (k variável)","Parede composta (A + B)","edp",R`\frac{d}{dx}\left(k\frac{dT}{dx}\right)+\dot q=0`],
+  ["Discretização conservativa","Parede composta (A + B)","disc",R`\frac{1}{\Delta x}\left[k_{i+\frac12}\frac{T_{i+1}-T_i}{\Delta x}-k_{i-\frac12}\frac{T_i-T_{i-1}}{\Delta x}\right]+\dot q_i=0`],
+  ["Face adiabática","Parede composta (A + B)","cc",R`\left.\frac{dT}{dx}\right|_{x=0}=0`],
+  ["Face convectiva (Robin)","Parede composta (A + B)","cc",R`-k_B\left.\frac{dT}{dx}\right|_{x=L_A+L_B}=h_\infty\left[T(L_A+L_B)-T_\infty\right]`]
+ ]},
+ {id:"a03p2", t:"Aula 03 · Parte 2 · Condução 2D estacionária", src:"Aula03/Aula03_Parte2_2D_Estacionario.ipynb", note:"Base do Exercício 3 da Lista 2 e da Opção 2 do projeto.", itens:[
+  ["Equação de Laplace","Formulação","edp",R`\frac{\partial^2T}{\partial x^2}+\frac{\partial^2T}{\partial y^2}=0`],
+  ["Temperatura adimensional","Formulação","adim",R`\theta=\frac{T-T_1}{T_2-T_1}`],
+  ["Contornos (três faces em T₁, topo em T₂)","Formulação","cc",R`\theta(0,y)=\theta(L,y)=\theta(x,0)=0,\qquad \theta(x,W)=1`],
+  ["Série de Fourier","Solução analítica","sol",R`\theta(x,y)=\frac{2}{\pi}\sum_{n=1}^{\infty}\frac{1-(-1)^n}{n}\sin\left(\frac{n\pi x}{L}\right)\frac{\sinh\left(\frac{n\pi y}{L}\right)}{\sinh\left(\frac{n\pi W}{L}\right)}`],
+  ["Derivadas centrais","Diferenças finitas","disc",R`\frac{\partial^2T}{\partial x^2}\approx\frac{T_{i+1,j}-2T_{i,j}+T_{i-1,j}}{\Delta x^2},\qquad \frac{\partial^2T}{\partial y^2}\approx\frac{T_{i,j+1}-2T_{i,j}+T_{i,j-1}}{\Delta y^2}`],
+  ["Stencil de cinco pontos","Diferenças finitas","disc",R`\left(\frac{2}{\Delta x^2}+\frac{2}{\Delta y^2}\right)T_{i,j}-\frac{T_{i-1,j}+T_{i+1,j}}{\Delta x^2}-\frac{T_{i,j-1}+T_{i,j+1}}{\Delta y^2}=0`],
+  ["Índice do sistema linear (malha interna 3 × 3)","Montagem de A e b","disc",R`k=(j-1)\times 3+(i-1)`],
+  ["Nó (1,1): termos de contorno vão para b","Montagem de A e b","disc",R`\left(\frac{2}{\Delta x^2}+\frac{2}{\Delta y^2}\right)T_{1,1}-\frac{T_{2,1}}{\Delta x^2}-\frac{T_{1,2}}{\Delta y^2}=\frac{T_{0,1}}{\Delta x^2}+\frac{T_{1,0}}{\Delta y^2}`]
+ ]},
+ {id:"a03p3", t:"Aula 03 · Parte 3 · Transiente e capacitância global", src:"Aula03/Aula03_Parte3_Transiente_CapacitanciaGlobal.ipynb", note:"Base do Exercício 4 da Lista 2 e da Opção 3 do projeto.", itens:[
+  ["Hipótese da capacitância global","Capacitância global","def",R`T=T(t)`],
+  ["Calor perdido por convecção","Capacitância global","def",R`\dot Q_{conv}=hA_s(T-T_\infty)`],
+  ["Balanço de energia","Capacitância global","edp",R`-hA_s(T-T_\infty)=\rho VC\frac{dT}{dt}`],
+  ["Temperatura em excesso","Capacitância global","adim",R`\theta=T-T_\infty,\qquad \theta_0=T_0-T_\infty,\qquad \frac{d\theta}{dt}=\frac{dT}{dt}`],
+  ["Balanço em θ e separação de variáveis","Capacitância global","edp",R`-hA_s\theta=\rho VC\frac{d\theta}{dt}\ \Rightarrow\ \frac{\rho VC}{hA_s}\int_{\theta_0}^{\theta}\frac{d\theta}{\theta}=-\int_0^t dt`],
+  ["Condição inicial","Capacitância global","ci",R`T(0)=T_0\quad(\theta(0)=\theta_0)`],
+  ["Solução exponencial","Capacitância global","sol",R`\frac{\theta}{\theta_0}=\frac{T-T_\infty}{T_0-T_\infty}=\exp\left(-\frac{hA_s}{\rho VC}t\right)=\exp\left(-\frac{t}{\tau_t}\right)`],
+  ["Constante de tempo","Capacitância global","def",R`\tau_t=\frac{\rho VC}{hA_s}=R_tC_t,\qquad R_t=\frac{1}{hA_s},\qquad C_t=\rho VC`],
+  ["Número de Biot","Números adimensionais","adim",R`Bi=\frac{R_{cond}}{R_{conv}}=\frac{hL_c}{k},\qquad L_c=\frac{V}{A_s}`],
+  ["Biot da parede plana (espessura 2L)","Números adimensionais","adim",R`L_c=L,\qquad Bi=\frac{hL}{k}`],
+  ["Número de Fourier e difusividade","Números adimensionais","adim",R`Fo=\frac{\alpha t}{L_c^2},\qquad \alpha=\frac{k}{\rho C}`],
+  ["Relação com a constante de tempo","Números adimensionais","adim",R`\tau_t=\frac{\rho CL_c}{h},\qquad \frac{t}{\tau_t}=Bi\,Fo,\qquad \frac{\theta}{\theta_0}=\exp(-Bi\,Fo)`],
+  ["Esfera: volume, área e L_c","Exemplo: termopar esférico","def",R`V=\tfrac43\pi R^3,\quad A_s=4\pi R^2,\quad L_c=\frac{R}{3},\quad R=3L_c,\quad D=2R`],
+  ["Especificação do termopar","Exemplo: termopar esférico","def",R`\tau_t=1\ \text{s},\qquad T_f=199\,^\circ\text{C}`],
+  ["Tempo para atingir T_f","Exemplo: termopar esférico","sol",R`t_f=-\tau_t\ln\left(\frac{T_f-T_\infty}{T_0-T_\infty}\right)`],
+  ["Equação do calor (meio bloco)","Bloco: influência de Biot","edp",R`\frac{\partial T}{\partial t}=\alpha\frac{\partial^2T}{\partial x^2},\qquad 0\le x\le L`],
+  ["Simetria no centro","Bloco: influência de Biot","cc",R`\left.\frac{\partial T}{\partial x}\right|_{x=0}=0`],
+  ["Convecção na superfície (Robin)","Bloco: influência de Biot","cc",R`-k\left.\frac{\partial T}{\partial x}\right|_{x=L}=h\left[T(L,t)-T_\infty\right]`],
+  ["Condição inicial uniforme","Bloco: influência de Biot","ci",R`T(x,0)=T_0`],
+  ["Malha espaço-tempo","Diferenças finitas explícitas","disc",R`x_i=i\Delta x,\ \ \Delta x=\frac{L}{N-1},\ \ i=0,\dots,N-1;\qquad t^n=n\Delta t;\qquad T_i^n\approx T(x_i,t^n)`],
+  ["Semidiscretização nos pontos internos","Diferenças finitas explícitas","disc",R`\frac{dT_i}{dt}=\alpha\frac{T_{i+1}-2T_i+T_{i-1}}{\Delta x^2}`],
+  ["Euler explícito","Diferenças finitas explícitas","disc",R`T_i^{n+1}=T_i^n+Fo\left(T_{i+1}^n-2T_i^n+T_{i-1}^n\right),\qquad Fo=\frac{\alpha\Delta t}{\Delta x^2}`],
+  ["Simetria com ponto fantasma","Diferenças finitas explícitas","cc",R`\frac{T_1-T_{-1}}{2\Delta x}=0\ \Rightarrow\ T_{-1}=T_1\ \Rightarrow\ \frac{dT_0}{dt}=\alpha\frac{2(T_1-T_0)}{\Delta x^2}`],
+  ["Convecção com ponto fantasma","Diferenças finitas explícitas","cc",R`-k\frac{T_N-T_{N-2}}{2\Delta x}=h(T_{N-1}-T_\infty)\ \Rightarrow\ T_N=T_{N-2}-\frac{2h\Delta x}{k}(T_{N-1}-T_\infty)`],
+  ["Nó da superfície","Diferenças finitas explícitas","disc",R`\frac{dT_{N-1}}{dt}=\alpha\frac{T_N-2T_{N-1}+T_{N-2}}{\Delta x^2}`],
+  ["Sistema de EDOs","Diferenças finitas explícitas","disc",R`\frac{d\mathbf T}{dt}=\mathbf F(\mathbf T),\qquad \mathbf T=[T_0,T_1,\dots,T_{N-1}]^{\mathsf T}`],
+  ["Temperatura média para comparar com a global","Interpretação","def",R`\overline\theta(t)=\frac{1}{L}\int_0^L\theta(x,t)\,dx`],
+  ["Ordem das temperaturas com Bi = 10","Interpretação","def",R`T_{\text{superfície}}<T_{\text{média}}<T_{\text{centro}}`]
+ ]},
+ {id:"a05c", t:"Aula 05 · Teoria complementar (RK4, shooting, splines)", src:"Aula05_Blasius/Aula_Blasius_Teoria_Complementar.ipynb", itens:[
+  ["Problema de valor inicial de teste","Integração de EDO","edp",R`\frac{dy}{dx}=-2y,\qquad y(0)=1`],
+  ["Solução exata","Integração de EDO","sol",R`y(x)=e^{-2x}`],
+  ["Estimativas do RK4","Runge–Kutta 4","disc",R`k_1=f(x_i,y_i),\ \ k_2=f\!\left(x_i+\tfrac h2,y_i+\tfrac h2k_1\right),\ \ k_3=f\!\left(x_i+\tfrac h2,y_i+\tfrac h2k_2\right),\ \ k_4=f(x_i+h,y_i+hk_3)`],
+  ["Passo do RK4","Runge–Kutta 4","disc",R`y_{i+1}=y_i+\frac h6\left(k_1+2k_2+2k_3+k_4\right)`],
+  ["Problema de valor de contorno","Shooting","edp",R`y''+y=0,\qquad 0\le x\le\frac\pi2`],
+  ["Contornos","Shooting","cc",R`y(0)=0,\qquad y\left(\frac\pi2\right)=1`],
+  ["Inclinação inicial desconhecida","Shooting","ci",R`y(0)=0,\qquad y'(0)=s`],
+  ["Resíduo do shooting","Shooting","disc",R`R(s)=y\left(\frac\pi2;s\right)-1`],
+  ["Função para interpolação","Spline cúbica","def",R`g(x)=e^{-x}\sin(3x)`]
+ ]},
+ {id:"a05", t:"Aula 05 · Camada-limite de Blasius", src:"Aula05_Blasius/Aula_Blasius_v5.ipynb", note:"Base do Exercício 5 da Lista 2 e da Opção 4 do projeto.", itens:[
+  ["Conservação da massa","Camada-limite","edp",R`\frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}=0`],
+  ["Quantidade de movimento","Camada-limite","edp",R`u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}=\nu\frac{\partial^2u}{\partial y^2}`],
+  ["Não deslizamento e impermeabilidade","Camada-limite","cc",R`u(x,0)=0,\qquad v(x,0)=0`],
+  ["Escoamento livre","Camada-limite","cc",R`u(x,y)\to U_\infty\quad\text{quando } y\to\infty`],
+  ["Análise de escala","Variável de similaridade","adim",R`u\frac{\partial u}{\partial x}\sim\frac{U_\infty^2}{x},\qquad \nu\frac{\partial^2u}{\partial y^2}\sim\nu\frac{U_\infty}{\delta^2}\ \Rightarrow\ \delta(x)\sim\sqrt{\frac{\nu x}{U_\infty}}`],
+  ["Variável de similaridade","Variável de similaridade","adim",R`\eta=\frac{y}{\delta(x)}=y\sqrt{\frac{U_\infty}{\nu x}}`],
+  ["Função corrente","Transformação","def",R`u=\frac{\partial\psi}{\partial y},\qquad v=-\frac{\partial\psi}{\partial x},\qquad \psi(x,y)=\sqrt{\nu U_\infty x}\,f(\eta)`],
+  ["Velocidades","Transformação","def",R`\frac{u}{U_\infty}=f'(\eta),\qquad v=\frac12\sqrt{\frac{\nu U_\infty}{x}}\left[\eta f'(\eta)-f(\eta)\right]`],
+  ["Equação de Blasius","Hidrodinâmica","edp",R`f'''(\eta)+\frac12f(\eta)f''(\eta)=0`],
+  ["Contornos na parede","Hidrodinâmica","cc",R`f(0)=0\ \ (\text{não penetração}),\qquad f'(0)=0\ \ (\text{não deslizamento})`],
+  ["Contorno no infinito","Hidrodinâmica","cc",R`f'(\eta)\to1\quad\text{quando }\eta\to\infty\qquad(\text{na prática } f'(10)\approx1)`],
+  ["Partida do shooting","Hidrodinâmica","ci",R`f(0)=0,\qquad f'(0)=0,\qquad f''(0)=\text{chute}`],
+  ["Sistema de 1ª ordem","Hidrodinâmica","disc",R`y_1=f,\ y_2=f',\ y_3=f'':\qquad \frac{dy_1}{d\eta}=y_2,\quad \frac{dy_2}{d\eta}=y_3,\quad \frac{dy_3}{d\eta}=-\frac12y_1y_3`],
+  ["Resíduo para o brentq","Hidrodinâmica","disc",R`R(\alpha)=f'(10;\alpha)-1`],
+  ["Espessura δ₉₉","Hidrodinâmica","sol",R`\frac{u}{U_\infty}=0.99\ \Rightarrow\ \delta_{99}(x)=\eta_{99}\sqrt{\frac{\nu x}{U_\infty}}`],
+  ["Temperatura adimensional","Térmica (Pohlhausen)","adim",R`\theta(\eta)=\frac{T-T_\infty}{T_w-T_\infty}`],
+  ["Equação da energia","Térmica (Pohlhausen)","edp",R`\theta''+\frac{Pr}{2}f(\eta)\theta'=0,\qquad Pr=\frac{\nu}{\alpha}`],
+  ["Contornos térmicos","Térmica (Pohlhausen)","cc",R`\theta(0)=1,\qquad \theta(\infty)=0\qquad(\text{na prática }\theta(10)\approx0)`],
+  ["Sistema de 1ª ordem","Térmica (Pohlhausen)","disc",R`y_0=\theta,\ y_1=\theta':\qquad \frac{dy_0}{d\eta}=y_1,\qquad \frac{dy_1}{d\eta}=-\frac{Pr}{2}f(\eta)y_1`],
+  ["Partida do shooting térmico","Térmica (Pohlhausen)","ci",R`\theta(0)=1,\qquad \theta'(0)=s<0\quad(\text{ex.: } s=-0.3)`],
+  ["Coordenada física","Térmica (Pohlhausen)","def",R`y=\eta\sqrt{\frac{\nu x}{U_\infty}}`]
+ ]},
+ {id:"a06", t:"Aula 06 · Fundamentos de redes neurais", src:"Aula06/aula_fundamentos_ANNs.ipynb", itens:[
+  ["Rede como função parametrizada","Motivação","nn",R`\hat{\mathbf y}=\mathcal N_{\boldsymbol\theta}(\mathbf x),\qquad (x,t)\to\text{MLP}\to\hat T(x,t)`],
+  ["Perceptron","Neurônio","nn",R`z=\sum_{i=1}^n w_ix_i+b=\mathbf w^{\mathsf T}\mathbf x+b,\qquad a=\phi(z)`],
+  ["Camadas lineares sem ativação colapsam","Ativações","nn",R`\mathbf W_2(\mathbf W_1\mathbf x+\mathbf b_1)+\mathbf b_2=(\mathbf W_2\mathbf W_1)\mathbf x+(\mathbf W_2\mathbf b_1+\mathbf b_2)`],
+  ["Sigmoid","Ativações","nn",R`\sigma(z)=\frac{1}{1+e^{-z}}`],
+  ["Tangente hiperbólica","Ativações","nn",R`\tanh(z)=\frac{e^z-e^{-z}}{e^z+e^{-z}}`],
+  ["ReLU","Ativações","nn",R`\text{ReLU}(z)=\max(0,z)`],
+  ["GELU (aproximação)","Ativações","nn",R`\text{GELU}(z)\approx\frac z2\left[1+\tanh\left(\sqrt{\tfrac2\pi}\left(z+0.044715z^3\right)\right)\right]`],
+  ["Camada de uma MLP","MLP","nn",R`\mathbf z^{(\ell)}=\mathbf W^{(\ell)}\mathbf a^{(\ell-1)}+\mathbf b^{(\ell)},\qquad \mathbf a^{(\ell)}=\phi^{(\ell)}\!\left(\mathbf z^{(\ell)}\right),\qquad \mathbf a^{(0)}=\mathbf x`],
+  ["Saída e composição","MLP","nn",R`\hat{\mathbf y}=\mathbf a^{(L)}=f_L\circ f_{L-1}\circ\cdots\circ f_1(\mathbf x)`],
+  ["Ligações entre camadas","MLP","nn",R`n_{\text{in}}\,n_{\text{out}}\ \text{pesos por ligação}`],
+  ["Forward pass (1 camada oculta, saída linear)","MLP","nn",R`\mathbf h=\phi(\mathbf W_1\mathbf x+\mathbf b_1),\qquad \hat{\mathbf y}=\mathbf W_2\mathbf h+\mathbf b_2`],
+  ["Erro quadrático médio","Perda","pinn",R`\mathcal L_{\text{MSE}}=\frac1N\sum_{i=1}^N(y_i-\hat y_i)^2`],
+  ["Perda de dados de temperatura","Perda","pinn",R`\mathcal L_{\text{dados}}=\frac1N\sum_{i=1}^N\left[T(x_i,t_i)-\hat T(x_i,t_i)\right]^2`],
+  ["Problema de treinamento","Otimização","nn",R`\boldsymbol\theta^*=\arg\min_{\boldsymbol\theta}\mathcal L(\boldsymbol\theta)`],
+  ["Gradiente descendente","Otimização","nn",R`\boldsymbol\theta_{k+1}=\boldsymbol\theta_k-\eta\nabla_{\boldsymbol\theta}\mathcal L(\boldsymbol\theta_k)`],
+  ["Regra da cadeia (retropropagação)","Otimização","nn",R`\frac{\partial\mathcal L}{\partial w}=\frac{\partial\mathcal L}{\partial a}\frac{\partial a}{\partial z}\frac{\partial z}{\partial w}=\frac{\partial\mathcal L}{\partial a}\frac{\partial a}{\partial z}x`],
+  ["Derivadas por diferenciação automática","Diferenciação automática","pinn",R`\frac{\partial\mathcal L}{\partial\theta};\qquad \frac{\partial\hat T}{\partial t},\ \frac{\partial\hat T}{\partial x},\ \frac{\partial^2\hat T}{\partial x^2}`],
+  ["Adam","Otimização","nn",R`\mathbf m_k=\beta_1\mathbf m_{k-1}+(1-\beta_1)\mathbf g_k,\quad \mathbf v_k=\beta_2\mathbf v_{k-1}+(1-\beta_2)\mathbf g_k^2,\quad \boldsymbol\theta_{k+1}=\boldsymbol\theta_k-\eta\frac{\hat{\mathbf m}_k}{\sqrt{\hat{\mathbf v}_k}+\epsilon}`],
+  ["Inicialização Glorot (Xavier) uniforme","Inicialização","nn",R`W\sim\mathcal U\left(-\sqrt{\frac{6}{n_{\text{in}}+n_{\text{out}}}},\ \sqrt{\frac{6}{n_{\text{in}}+n_{\text{out}}}}\right)`],
+  ["Normalização para [−1, 1]","Normalização","adim",R`\tilde x=2\frac{x-x_{\min}}{x_{\max}-x_{\min}}-1`]
+ ]},
+ {id:"a06pdf", t:"Aula 06 · Introdução às PINNs (PDF) e aulas complementares", src:"Aula06/Aula_PINNsTranscal_intro_v1.pdf · Aula_Complementar_*.pdf", itens:[
+  ["EDO e EDP genéricas","Revisão","edp",R`\frac{dy}{dx}=f(x,y),\qquad \frac{\partial u}{\partial t}=k\frac{\partial^2u}{\partial x^2}`],
+  ["EDO linear de 2ª ordem","Revisão","edp",R`y''+p(x)y'+q(x)y=g(x)\quad(\text{homogênea se } g=0)`],
+  ["Problema de valor inicial","Revisão","ci",R`\frac{dy}{dx}=f(x,y),\qquad y(x_0)=y_0`],
+  ["Dirichlet","Tipos de condição","cc",R`u=g\quad\text{em }\partial\Omega`],
+  ["Neumann","Tipos de condição","cc",R`\frac{\partial u}{\partial n}=h\quad\text{em }\partial\Omega`],
+  ["Gradiente, divergente e rotacional","Revisão","def",R`\nabla f=\left(\tfrac{\partial f}{\partial x},\tfrac{\partial f}{\partial y},\tfrac{\partial f}{\partial z}\right),\quad \nabla\cdot\mathbf F=\tfrac{\partial F_x}{\partial x}+\tfrac{\partial F_y}{\partial y}+\tfrac{\partial F_z}{\partial z},\quad \nabla\times\mathbf F=\left(\tfrac{\partial F_z}{\partial y}-\tfrac{\partial F_y}{\partial z},\ \tfrac{\partial F_x}{\partial z}-\tfrac{\partial F_z}{\partial x},\ \tfrac{\partial F_y}{\partial x}-\tfrac{\partial F_x}{\partial y}\right)`],
+  ["Neurônio","Redes neurais","nn",R`z=wx+b,\qquad \hat y=f(z)`],
+  ["Treinamento da PINN","PINN","pinn",R`\mathbf W^*=\arg\min_{\mathbf W}\mathcal L_{PINN}`],
+  ["Oscilador massa–mola–amortecedor","Exemplo PINN","edp",R`M\ddot u+C\dot u+Ku=0,\qquad u(0)=u_0,\quad \dot u(0)=v_0`],
+  ["Rede tradicional (só dados)","Exemplo PINN","pinn",R`\min\ \frac1N\sum_i^N\left[u_{NN}(x_i)-u(x_i)\right]^2`],
+  ["Perda da PINN: EDP + CI/CC + dados","Exemplo PINN","pinn",R`\min\ \underbrace{\frac{1}{N_c}\sum_i^{N_c}\left[M\ddot u_{NN}+C\dot u_{NN}+Ku_{NN}\right]^2_{x_c}}_{\mathcal L_{PDE}}+\underbrace{\frac{1}{N_{ib}}\sum_i^{N_{ib}}\left[u_{NN}(x_{ib})-u(x_{ib})\right]^2}_{\mathcal L_{ICBC}}+\underbrace{\frac1N\sum_i^N\left[u_{NN}(x_i)-u(x_i)\right]^2}_{\mathcal L_{\text{dados}}}`],
+  ["PIELM: pesos de saída por pseudo-inversa","Variações de PINN","pinn",R`\mathbf H(x,y)\,\vec c=\vec f,\qquad \vec c=\operatorname{pinv}(\mathbf H)\,\vec f`],
+  ["Barra simples","Mecânica dos sólidos (complementar)","edp",R`\frac{d}{dx}\left(EA\frac{du}{dx}\right)=-q(x)`],
+  ["Massa–mola–amortecedor forçado","Mecânica dos sólidos (complementar)","edp",R`M\ddot u+C\dot u+Ku=F`],
+  ["Viga de Euler–Bernoulli","Mecânica dos sólidos (complementar)","edp",R`EI\frac{d^4y}{dx^4}=-q(x),\qquad EI\frac{d^3y}{dx^3}=V(x),\qquad EI\frac{d^2y}{dx^2}=M(x)`],
+  ["Placa fina (Kirchhoff)","Mecânica dos sólidos (complementar)","edp",R`\frac{\partial^4w}{\partial x^4}+2\frac{\partial^4w}{\partial x^2\partial y^2}+\frac{\partial^4w}{\partial y^4}=\nabla^4w=\frac pD,\qquad D=\frac{Et^3}{12(1-\nu^2)}`],
+  ["Divergente de tensor (notação indicial)","Mecânica dos sólidos (complementar)","def",R`\sigma_{ij,j}=\nabla\cdot\boldsymbol\sigma`]
+ ]},
+ {id:"a07", t:"Aula 07 · PINN com DeepXDE (calor 1D)", src:"Aula07/aula07_heat_deepxde.ipynb · aula07_RedesNeurais_PINN.pdf", itens:[
+  ["Rede 1–2–1","Rede pequena (PDF)","nn",R`z_1=w_1x+b_1,\ h_1=\sigma(z_1);\quad z_2=w_2x+b_2,\ h_2=\sigma(z_2);\quad \hat y=v_1h_1+v_2h_2+b_3`],
+  ["Parâmetros treináveis","Rede pequena (PDF)","nn",R`\theta=\{w_1,b_1,w_2,b_2,v_1,v_2,b_3\}\quad(7\text{ parâmetros})`],
+  ["Perda quadrática","Perda (PDF)","pinn",R`L=\frac12(\hat y-y)^2,\qquad L(\theta)=\frac{1}{2N}\sum_{i=1}^N(\hat y_i-y_i)^2`],
+  ["Atualização por gradiente","Perda (PDF)","nn",R`w_{1,\text{novo}}=w_{1,\text{antigo}}-\eta\frac{\partial L}{\partial w_1}`],
+  ["Regra da cadeia na rede 1–2–1","Perda (PDF)","nn",R`\frac{\partial L}{\partial w_1}=\frac{\partial L}{\partial\hat y}\frac{\partial\hat y}{\partial h_1}\frac{\partial h_1}{\partial z_1}\frac{\partial z_1}{\partial w_1},\qquad \frac{\partial L}{\partial v_1}=\frac{\partial L}{\partial\hat y}\frac{\partial\hat y}{\partial v_1}`],
+  ["Exemplo de otimização de um parâmetro","Perda (PDF)","nn",R`L(w)=\frac12(w-3)^2,\qquad \frac{dL}{dw}=w-3,\qquad w_{k+1}=w_k-0.2(w_k-3)`],
+  ["Operador diferencial genérico","Física na perda (PDF)","edp",R`\mathcal F\left(x,u,\frac{\partial u}{\partial x},\frac{\partial^2u}{\partial x^2},\dots\right)=0`],
+  ["Resíduo genérico","Física na perda (PDF)","pinn",R`r_\theta(x)=\mathcal F\left(x,u_\theta,\frac{\partial u_\theta}{\partial x},\frac{\partial^2u_\theta}{\partial x^2},\dots\right)`],
+  ["Perda física","Física na perda (PDF)","pinn",R`\mathcal L_{PDE}=\frac{1}{N_f}\sum_{j=1}^{N_f}r_\theta(x_j)^2`],
+  ["Equação do calor","Formulação","edp",R`\frac{\partial u}{\partial t}=\alpha\frac{\partial^2u}{\partial x^2},\qquad 0<x<L,\ 0<t<1`],
+  ["Dirichlet","Formulação","cc",R`u(0,t)=0,\qquad u(L,t)=0`],
+  ["Condição inicial","Formulação","ci",R`u(x,0)=\sin\left(\frac{\pi x}{L}\right)`],
+  ["Solução analítica","Formulação","sol",R`u_{\text{exata}}(x,t)=\exp\left(-\frac{\alpha\pi^2}{L^2}t\right)\sin\left(\frac{\pi x}{L}\right)`],
+  ["Domínio (GeometryXTime)","DeepXDE","def",R`(x,t)\in[0,L]\times[0,1]`],
+  ["Aproximação e resíduo da EDP","DeepXDE","pinn",R`u(x,t)\approx u_\theta(x,t),\qquad r_\theta(x,t)=\frac{\partial u_\theta}{\partial t}-\alpha\frac{\partial^2u_\theta}{\partial x^2}`],
+  ["Perda total ponderada","DeepXDE","pinn",R`\mathcal L=\lambda_f\mathcal L_{PDE}+\lambda_b\mathcal L_{BC}+\lambda_i\mathcal L_{IC}`],
+  ["Arquitetura","DeepXDE","nn",R`[2]\to[20]\to[20]\to[20]\to[1]`],
+  ["Treinamento","DeepXDE","nn",R`\theta^*=\arg\min_\theta\mathcal L(\theta)`]
+ ]},
+ {id:"a0801", t:"Aula 08_01 · PINN direta 2D (Laplace)", src:"Aula08/Aula08_01_2D_Direto_DeepXDE.ipynb", itens:[
+  ["Laplace adimensional","Formulação","edp",R`\frac{\partial^2\theta}{\partial x^2}+\frac{\partial^2\theta}{\partial y^2}=0,\qquad 0<x<L,\ 0<y<H`],
+  ["Temperatura adimensional e retorno","Formulação","adim",R`\theta=\frac{T-T_1}{T_2-T_1},\qquad T=T_1+(T_2-T_1)\theta`],
+  ["Dirichlet (três faces em T₁)","Formulação","cc",R`\theta(0,y)=0,\qquad \theta(L,y)=0,\qquad \theta(x,0)=0`],
+  ["Dirichlet (face superior em T₂)","Formulação","cc",R`\theta(x,H)=1`],
+  ["Série truncada (N = 50)","Formulação","sol",R`\theta(x,y)=\frac2\pi\sum_{n=1}^{N}\frac{1-(-1)^n}{n}\sin\left(\frac{n\pi x}{L}\right)\frac{\sinh\left(\frac{n\pi y}{L}\right)}{\sinh\left(\frac{n\pi H}{L}\right)}`],
+  ["Resíduo da PINN","PINN","pinn",R`r_\vartheta(x,y)=\frac{\partial^2\theta_\vartheta}{\partial x^2}+\frac{\partial^2\theta_\vartheta}{\partial y^2}`],
+  ["Perda de dados (PointSetBC)","PINN","pinn",R`\mathcal L_{\text{dados}}=\frac1N\sum_{j=1}^N\left[T_{\text{PINN}}(x_j)-T_j^{\text{obs}}\right]^2`]
+ ]},
+ {id:"a0802", t:"Aula 08_02 · PINN direta 1D com geração e normalização", src:"Aula08/Aula08_02_1D_Geracao_Direto_DeepXDE_comparacao_normalizacao.ipynb", itens:[
+  ["Condução estacionária com geração","Formulação","edp",R`k\frac{d^2T}{dx^2}+\dot q=0,\qquad 0<x<L`],
+  ["Dirichlet simétrica","Formulação","cc",R`T(0)=T(L)=T_s`],
+  ["Solução analítica","Formulação","sol",R`T(x)=T_s+\frac{\dot q}{2k}x(L-x)`],
+  ["Parâmetro da equação","Formulação","def",R`C=\frac{\dot q}{k}`],
+  ["Temperatura de excesso","Implementação inicial","adim",R`u(x)=T(x)-T_s,\qquad \frac{d^2u}{dx^2}+C=0,\qquad u(0)=u(L)=0`],
+  ["Erro de comparação correto","Implementação inicial","def",R`T_{\text{PINN}}=T_s+u_{\text{PINN}}\quad(\text{e não } |T-u_{\text{PINN}}|)`],
+  ["Variáveis normalizadas","Normalização","adim",R`\xi=\frac xL,\qquad \theta=\frac{T-T_s}{\Delta T},\qquad \Delta T=\frac{|\dot q|L^2}{k}`],
+  ["Equação normalizada","Normalização","adim",R`\frac{d^2\theta}{d\xi^2}+S=0,\qquad S=\frac{\dot qL^2}{k\Delta T}\ (=1\text{ para }\dot q>0)`],
+  ["Retorno à temperatura física","Normalização","adim",R`T=T_s+\Delta T\,\theta`]
+ ]},
+ {id:"a0803", t:"Aula 08_03 · PINN inversa 1D (identificação de C = q̇/k)", src:"Aula08/Aula08_03_1D_Geracao_Inverso_DeepXDE.ipynb", itens:[
+  ["Equação e parâmetro desconhecido","Formulação","edp",R`k\frac{d^2T}{dx^2}+\dot q=0\ \Rightarrow\ \frac{d^2T}{dx^2}+C=0,\qquad C=\frac{\dot q}{k}`],
+  ["Dirichlet","Formulação","cc",R`T(0)=T(L)=T_s`],
+  ["Família de soluções (C não identificável sem dados)","Formulação","sol",R`T(x)=T_s+\frac C2x(L-x)`],
+  ["Normalização sem usar C","Normalização","adim",R`\xi=\frac xL,\qquad \theta=\frac{T-T_s}{\Delta T_{\text{dados}}},\qquad \frac{d^2T}{dx^2}=\frac{\Delta T_{\text{dados}}}{L^2}\frac{d^2\theta}{d\xi^2}`],
+  ["Equação normalizada","Normalização","adim",R`\frac{d^2\theta}{d\xi^2}+\overline C=0,\qquad \overline C=\frac{CL^2}{\Delta T_{\text{dados}}}`],
+  ["Perda do problema inverso","PINN inversa","pinn",R`\mathcal L=\mathcal L_{\text{EDO}}+\mathcal L_{\text{CC}}+\mathcal L_{\text{dados}}`],
+  ["Recuperação das grandezas físicas","PINN inversa","adim",R`T=T_s+\Delta T_{\text{dados}}\,\theta,\qquad C=\overline C\frac{\Delta T_{\text{dados}}}{L^2}`]
+ ]}
+];
+
+const cont = document.getElementById("conteudo");
+const toc = document.getElementById("toc");
+let total = 0;
+for (const a of AULAS){
+  const sec = document.createElement("section"); sec.className = "aula"; sec.id = a.id;
+  sec.innerHTML = `<h2>${a.t}</h2><div class="src">${a.src}</div>` + (a.note ? `<p class="note">${a.note}</p>` : "");
+  let grupoAtual = null;
+  for (const [lab, grp, tipo, tex] of a.itens){
+    if (grp !== grupoAtual){
+      const h = document.createElement("h3"); h.className = "grp"; h.textContent = grp; h.dataset.grp = grp; sec.appendChild(h); grupoAtual = grp;
+    }
+    const d = document.createElement("div"); d.className = "eq"; d.dataset.tipo = tipo; d.dataset.grp = grp;
+    d.dataset.busca = (lab + " " + grp + " " + a.t + " " + tex + " " + TIPOS[tipo][0]).toLowerCase();
+    const l = document.createElement("div"); l.className = "lab"; l.textContent = lab;
+    const m = document.createElement("div"); m.className = "m"; m.textContent = "\\[" + tex + "\\]";
+    const t = document.createElement("span"); t.className = "tag " + TIPOS[tipo][1]; t.textContent = TIPOS[tipo][0];
+    d.append(l, m, t); sec.appendChild(d); total++;
+  }
+  cont.appendChild(sec);
+  const link = document.createElement("a"); link.href = "#" + a.id; link.textContent = a.t.split(" · ").slice(0,2).join(" · "); toc.appendChild(link);
+}
+const vazio = document.createElement("p"); vazio.className = "empty"; vazio.textContent = "Nenhuma equação corresponde à busca e aos filtros. Limpe a busca ou ative mais tipos."; vazio.hidden = true; cont.appendChild(vazio);
+
+const ativos = new Set(Object.keys(TIPOS));
+const chips = document.getElementById("chips");
+const btTodos = document.createElement("button"); btTodos.className = "chip"; btTodos.type = "button"; btTodos.id = "chip-todos"; btTodos.textContent = "Todos"; btTodos.setAttribute("aria-pressed","true");
+chips.appendChild(btTodos);
+for (const [k,[nome,cls]] of Object.entries(TIPOS)){
+  const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.id = "chip-" + k; b.dataset.k = k; b.setAttribute("aria-pressed","false");
+  b.innerHTML = `<span class="dot ${cls}" style="background:currentColor"></span>${nome}`;
+  chips.appendChild(b);
+}
+let modoTodos = true;
+chips.addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  if (b === btTodos){ modoTodos = true; ativos.clear(); Object.keys(TIPOS).forEach(k=>ativos.add(k)); }
+  else {
+    if (modoTodos){ modoTodos = false; ativos.clear(); }
+    ativos.has(b.dataset.k) ? ativos.delete(b.dataset.k) : ativos.add(b.dataset.k);
+    if (ativos.size === 0){ modoTodos = true; Object.keys(TIPOS).forEach(k=>ativos.add(k)); }
+  }
+  btTodos.setAttribute("aria-pressed", String(modoTodos));
+  chips.querySelectorAll(".chip[data-k]").forEach(c => c.setAttribute("aria-pressed", String(!modoTodos && ativos.has(c.dataset.k))));
+  filtrar();
+});
+const q = document.getElementById("q");
+q.addEventListener("input", filtrar);
+function filtrar(){
+  const termo = q.value.trim().toLowerCase();
+  let vis = 0;
+  document.querySelectorAll("section.aula").forEach(sec => {
+    let secVis = 0;
+    const porGrupo = {};
+    sec.querySelectorAll(".eq").forEach(d => {
+      const ok = ativos.has(d.dataset.tipo) && (!termo || d.dataset.busca.includes(termo));
+      d.hidden = !ok; if (ok){ secVis++; porGrupo[d.dataset.grp] = 1; }
+    });
+    sec.querySelectorAll("h3.grp").forEach(h => h.hidden = !porGrupo[h.dataset.grp]);
+    sec.hidden = secVis === 0; vis += secVis;
+  });
+  vazio.hidden = vis !== 0;
+  document.getElementById("count").textContent = vis + " de " + total + " equações";
+}
+filtrar();
+window.MathJax = { tex: { inlineMath: [], displayMath: [["\\[","\\]"]] }, svg: { fontCache: "global" }, startup: { typeset: true } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js" id="mj"></script>
