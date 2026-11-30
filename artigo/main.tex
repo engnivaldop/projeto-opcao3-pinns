@@ -1,0 +1,410 @@
+%% Artigo – Projeto Individual, Opção 3 (UFABC, TEE Transferência de Calor com PINNs)
+%% Baseado em bare_jrnl.tex (IEEEtran V1.4b, M. Shell), simplificado: comentários do modelo removidos.
+\documentclass[journal]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\graphicspath{{./}{../}{figuras/}}
+\interdisplaylinepenalty=2500
+
+\hyphenation{ca-pa-ci-tân-cia trans-fe-rên-cia con-vec-ção}
+
+\begin{document}
+
+\title{PINN com Separação de Escalas para a Condução Transiente na Parede de um Botijão de GLP: Problema Direto, Identificação de $h$ e Estimativa de Consumo}
+
+\author{Nivaldo~[Sobrenome]%
+\thanks{Trabalho apresentado à disciplina Tópicos Especiais de Energia -- Transferência de Calor utilizando PINNs, Universidade Federal do ABC (UFABC), 3º quadrimestre de 2026. Professores: Prof. Dr. Daniel Jonas Dezan e Prof. MSc. Paulo de Souza Silva.}}
+
+\markboth{TEE Transferência de Calor com PINNs -- UFABC, 3º quadrimestre de 2026}%
+{Projeto Individual -- Opção 3: condução 1D transiente}
+
+\maketitle
+
+\begin{abstract}
+Este trabalho resolve a Opção 3 do projeto individual (condução unidimensional transiente com convecção externa) aplicada à parede de um botijão P13 de gás liquefeito de petróleo (GLP) em uso. A evaporação do combustível retira calor latente do líquido, o recipiente esfria e o ar ambiente repõe energia pela parede. Dois materiais de recipiente produzem os dois regimes exigidos: aço carbono, com número de Biot de 0,00044, e compósito polimérico, com Biot de 0,16. A solução de referência por diferenças finitas implícitas foi confirmada por três métodos independentes, entre eles uma série de autofunções com o autovalor na condição de contorno, com concordância de 0,0001 K. No aço, o problema é rígido: uma PINN na formulação direta convergiu para perda baixa com erro médio de 0,66 K, enquanto a formulação com separação de escalas proposta, que isola o termo de capacitância global, reduziu o erro médio para 0,006 K. A PINN inversa identificou o coeficiente de convecção a partir de um único sensor de superfície com erro de 0,3\%. Como aplicação, a mesma formulação estimou o consumo de GLP a partir da temperatura da parede com erro de 0,08\% em 6 h; um viés de 0,2 K no sensor elevou o erro para 6,8\%. Os resultados indicam que, para o aço, a capacitância global basta no problema direto, e que a vantagem da PINN está nos problemas inversos.
+\end{abstract}
+
+\begin{IEEEkeywords}
+PINN, condução transiente, número de Biot, capacitância global, problema inverso, GLP, medidor virtual.
+\end{IEEEkeywords}
+
+\section{Introdução}
+\IEEEPARstart{M}{edir} o consumo de GLP em residências e pequenos comércios é caro. Medidores mássicos e balanças dedicadas têm custo incompatível com o uso disperso dos recipientes transportáveis, e balanças com célula de carga sofrem com os impactos frequentes na troca do botijão. Sensores de temperatura, por outro lado, são baratos. A física liga as duas coisas: a evaporação do GLP retira calor latente do líquido, o botijão esfria e a queda de temperatura cresce com o consumo.
+
+As redes neurais informadas por física (PINNs) incorporam a equação governante na função de perda de uma rede neural \cite{raissi2019}. Em transferência de calor, elas foram aplicadas a problemas diretos e inversos com dados esparsos \cite{cai2021}, a condições de contorno convectivas \cite{zobeiry2021}, à identificação de propriedades térmicas \cite{he2021,asadzadeh2023} e comparadas com diferenças finitas \cite{bueno2025}. Também é conhecido que PINNs podem falhar em problemas com coeficientes de ordens de grandeza muito diferentes \cite{wang2021,krishnapriyan2021}.
+
+Este trabalho responde à Opção 3 do projeto individual: condução 1D transiente em um sólido sob convecção, com versão direta para $Bi<0{,}1$ e $Bi>0{,}1$ e versão inversa para identificação de $h$. As contribuições são:
+\begin{enumerate}
+\item um problema físico real em que dois materiais de botijão produzem os dois regimes de Biot exigidos;
+\item a verificação da solução de referência por três métodos independentes, incluindo uma solução analítica por série;
+\item uma formulação com separação de escalas que torna a PINN viável no caso rígido do aço, comparada com a formulação ingênua;
+\item a identificação de $h$ com um único sensor e os estudos comparativos obrigatórios;
+\item uma aplicação prática: a estimativa do consumo de GLP a partir da temperatura da parede.
+\end{enumerate}
+
+\section{Fundamentação Teórica}
+
+\subsection{Modelo físico}
+Em $t=0$, o botijão está em equilíbrio com o ar, $T(x,0)=T_\infty$. A partir daí, o consumo é constante, $\dot m$. A coordenada $x$ atravessa a parede de espessura $e$: $x=0$ é a face interna, molhada pelo GLP, e $x=e$ é a face externa, em contato com o ar. A condução na parede é
+\begin{equation}
+\rho c\,\frac{\partial T}{\partial t}=k\,\frac{\partial^2 T}{\partial x^2},\qquad 0<x<e. \label{eq:edp}
+\end{equation}
+Na face externa há convecção (o coeficiente $h$ combina convecção natural e radiação):
+\begin{equation}
+-k\left.\frac{\partial T}{\partial x}\right|_{x=e}=h\,[T(e,t)-T_\infty]. \label{eq:bcext}
+\end{equation}
+Na face interna, o GLP líquido é um reservatório de capacidade térmica $C_l$ que recebe calor da parede e perde $\dot m h_{fg}$ pela evaporação:
+\begin{equation}
+\frac{C_l}{A}\,\frac{dT(0,t)}{dt}=k\left.\frac{\partial T}{\partial x}\right|_{x=0}-\frac{\dot m\,h_{fg}}{A}. \label{eq:bcint}
+\end{equation}
+As hipóteses são: contato perfeito entre parede e líquido; líquido bem misturado; área $A$ e massa constantes em 6 h (o consumo de 1,2 kg é 9\% da carga); propriedades constantes, com o GLP tratado como propano puro; e curvatura desprezada, pois o raio ($\approx180$ mm) é muito maior que $e$.
+
+\subsection{Capacitância global}
+Com temperatura uniforme no conjunto parede e líquido, de capacidade $C=C_l+C_w$,
+\begin{gather}
+C\,\frac{dT}{dt}=hA\,(T_\infty-T)-\dot m h_{fg}, \nonumber\\
+T(t)=T_\infty-\Delta T_{eq}\left(1-e^{-t/\tau}\right), \label{eq:lumped}
+\end{gather}
+com $\tau=C/(hA)$ e $\Delta T_{eq}=\dot m h_{fg}/(hA)$. A solução satisfaz a condição inicial, tem inclinação inicial $-\dot m h_{fg}/C$ e tende ao equilíbrio em que a convecção repõe exatamente o calor de evaporação. Quando a parede oferece resistência, uma correção simples substitui $h$ pelo coeficiente global $U=(1/h+e/k)^{-1}$, que soma as resistências de convecção e de condução em série.
+
+\subsection{Solução analítica por série de autofunções}
+O problema \eqref{eq:edp}--\eqref{eq:bcint} é linear e admite solução exata. Com $\xi=x/e$, o regime permanente é linear na espessura,
+\begin{equation}
+\theta_{ss}(\xi)=-\frac{q}{h}-\frac{q\,e}{k}(1-\xi),\qquad q=\frac{\dot m h_{fg}}{A},
+\end{equation}
+em que $\theta=T-T_\infty$. A parte transiente $w=\theta-\theta_{ss}$ é expandida em autofunções $X_n(\xi)=\cos\beta_n\xi-r\beta_n\sin\beta_n\xi$, que decaem como $e^{-\beta_n^2\alpha t/e^2}$. O parâmetro $r=C_l/(A\rho c\,e)$ é a razão entre as capacidades do líquido e da parede. Os autovalores são as raízes de
+\begin{equation}
+-\beta\sin\beta-r\beta^2\cos\beta+Bi\,(\cos\beta-r\beta\sin\beta)=0. \label{eq:caract}
+\end{equation}
+Como o autovalor aparece na condição de contorno da face interna, as autofunções são ortogonais com o produto interno $\langle f,g\rangle=\int_0^1 fg\,d\xi+r f(0)g(0)$, que inclui a capacidade concentrada do líquido. Para $Bi\to0$, o primeiro autovalor satisfaz $\beta_1^2\approx Bi/(1+r)$, e o primeiro modo recupera exatamente a capacitância global \eqref{eq:lumped}.
+
+\subsection{Termodinâmica do GLP: vazão mássica, Antoine e Raoult}
+A vazão mássica $\dot m$ é imposta pelo queimador. Com o poder calorífico inferior do propano (46,35 MJ/kg), 0,20 kg/h correspondem a 2,6 kW, valor típico de um queimador doméstico. O calor retirado do líquido é $\dot m h_{fg}$.
+
+A pressão no botijão é a pressão de saturação na temperatura do líquido. Para o propano, a equação de Antoine \cite{nist} (válida entre 277,6 e 360,8 K) é
+\begin{equation}
+\log_{10}P\,[\mathrm{bar}]=4{,}53678-\frac{1149{,}36}{T\,[\mathrm{K}]+24{,}906}. \label{eq:antoine}
+\end{equation}
+O GLP comercial é uma mistura de propano e butano. Pela lei de Raoult, a pressão total é a soma das pressões parciais, $P=x_pP_p^{sat}+x_bP_b^{sat}$. A fração de propano no vapor é $y_p=x_pP_p^{sat}/P$. Como o butano tem pressão de saturação menor, a pressão do propano puro é um limite superior para a mistura, e o vapor retirado é mais rico em propano que o líquido. Assim, a composição do líquido muda à medida que o botijão esvazia.
+
+A equação de Clapeyron relaciona as duas grandezas: $h_{fg}=T\,(v_v-v_l)\,dP^{sat}/dT$. Ela permite conferir o calor latente adotado a partir de \eqref{eq:antoine}.
+
+\subsection{Adimensionalização e rigidez}
+Com $\xi=x/e$, $s=t/t_f$ e $\theta=(T-T_\infty)/\Delta T_{ref}$, as equações ficam
+\begin{gather}
+\frac{\partial\theta}{\partial s}=Fo_f\,\frac{\partial^2\theta}{\partial\xi^2},\qquad
+\left.\frac{\partial\theta}{\partial\xi}\right|_{1}=-Bi\,\theta(1,s), \nonumber\\
+\frac{d\theta_l}{ds}=\Gamma\left.\frac{\partial\theta}{\partial\xi}\right|_{0}-Q, \label{eq:adim}
+\end{gather}
+com $Fo_f=\alpha t_f/e^2$, $\Gamma=kAt_f/(eC_l)$ e $Q=\dot m h_{fg}t_f/(C_l\Delta T_{ref})$. No aço, $Fo_f\approx4\times10^4$ e $\Gamma\approx8\times10^3$, enquanto a variação de $\theta$ na espessura é da ordem de $Bi\approx4\times10^{-4}$. A rede precisaria representar uma curvatura minúscula multiplicada por coeficientes enormes, o que caracteriza um problema rígido.
+
+\subsection{Separação de escalas}
+Como a variação na espessura é da ordem de $Bi$, escreve-se
+\begin{equation}
+\theta(\xi,s)=\theta_l(s)+\delta\,\varphi(\xi,s),\qquad \varphi(0,s)=0,\qquad \delta=\frac{h_{nom}\,e}{k},
+\end{equation}
+em que $\theta_l$ é o termo de capacitância global e $\varphi$ é a correção espacial, de ordem 1. A escala $\delta$ usa um valor nominal, $h_{nom}=10$ W/(m$^2$K), e não o valor verdadeiro de $h$. As equações tornam-se
+\begin{gather}
+\frac{1}{Fo_f\,\delta}\frac{\partial\theta}{\partial s}-\frac{\partial^2\varphi}{\partial\xi^2}=0,\qquad
+\left.\frac{\partial\varphi}{\partial\xi}\right|_{1}+\lambda\,\theta(1,s)=0,\nonumber\\
+\frac{d\theta_l}{ds}-\Gamma\delta\left.\frac{\partial\varphi}{\partial\xi}\right|_{0}+Q=0, \label{eq:sep}
+\end{gather}
+com $\lambda=h/h_{nom}$. Os coeficientes $Fo_f\delta$ e $\Gamma\delta$ ficam entre 4 e 23 para os dois materiais.
+
+A rede tem duas saídas, $u$ e $v$, transformadas em $\theta=s\,(u+\delta\,\xi\,v)$ e $\theta_l=s\,u$. O fator $s$ impõe a condição inicial de forma exata, e o fator $\xi$ impõe $\theta(0,s)=\theta_l(s)$. Um resíduo adicional, $\partial\theta_l/\partial\xi=0$, garante que a temperatura do líquido não dependa de $\xi$.
+
+\subsection{Função de perda e problemas inversos}
+A perda é a soma, com pesos unitários, dos erros quadráticos médios de cada resíduo:
+\begin{equation}
+\mathcal{L}=\mathcal{L}_{EDP}+\mathcal{L}_{\theta_l}+\mathcal{L}_{ext}+\mathcal{L}_{int}+\mathcal{L}_{dados}, \label{eq:perda}
+\end{equation}
+em que $\mathcal{L}_{EDP}$ e $\mathcal{L}_{\theta_l}$ são avaliados nos pontos de colocação do domínio, $\mathcal{L}_{ext}$ e $\mathcal{L}_{int}$ nas faces, e $\mathcal{L}_{dados}$ nas leituras do sensor (apenas nos problemas inversos). Na formulação ingênua, a rede tem uma saída, $\theta=s\,N(\xi,s)$, e os resíduos são os de \eqref{eq:adim}.
+
+No problema inverso, a incógnita ($\lambda=h/h_{nom}$, ou $\mu=\dot m/\dot m_{nom}$ no consumo) é uma variável treinável otimizada junto com os pesos da rede. A escala $\Delta T_{ref}$ é a maior diferença medida pelo sensor, de modo que nenhuma grandeza desconhecida entra na adimensionalização.
+
+\section{Metodologia}
+
+\subsection{Parâmetros}
+A Tabela~\ref{tab:param} resume os parâmetros. O ar está a $T_\infty=25\,^\circ$C, com $h=8$ W/(m$^2$K) e área externa $A=0{,}72$ m$^2$ (diâmetro de 0,36 m e altura de 0,46 m). O botijão contém 13 kg de GLP, com $c_{p,l}=2700$ J/(kg K) ($C_l=35{,}1$ kJ/K) e $h_{fg}=335$ kJ/kg \cite{nist}. O consumo é de 0,20 kg/h, e a janela de simulação é de 6 h.
+
+\begin{table}[!t]
+\renewcommand{\arraystretch}{1.2}
+\caption{Materiais e grupos adimensionais}
+\label{tab:param}
+\centering
+\begin{tabular}{lcc}
+\toprule
+ & Aço carbono & Compósito \\
+\midrule
+$e$ [mm] & 2,5 & 6,0 \\
+$k$ [W/(m K)] & 45 & 0,30 \\
+$\rho$ [kg/m$^3$], $c$ [J/(kg K)] & 7800, 480 & 1500, 1200 \\
+$Bi=he/k$ & 0,00044 & 0,16 \\
+$\tau=C/(hA)$ [h] & 2,02 & 2,07 \\
+$\Delta T_{eq}$ [K] & 3,23 & 3,23 \\
+$e^2/\alpha$ [s] & 0,52 & 216 \\
+$Fo_f$ & 41\,538 & 100 \\
+$\Gamma$ & 7975 & 22,2 \\
+$Fo_f\delta$; $\Gamma\delta$ & 23,1; 4,43 & 20,0; 4,43 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Solução de referência}
+A referência usa a mesma discretização espacial da Aula 03 (volumes finitos, 41 nós), integrada com Euler implícito e $\Delta t=2$ s. O nó da face interna inclui a capacidade do GLP e o sumidouro de evaporação, e o nó externo inclui a convecção. No aço, o Euler explícito exigiria $\Delta t\le1{,}6\times10^{-4}$ s, ou cerca de $1{,}3\times10^8$ passos para 6 h, o que mostra a rigidez do problema. A referência foi verificada por três métodos independentes: o método das linhas com integrador BDF e 201 nós \cite{leveque2007}, a série de autofunções da Seção II-C (300 termos) e o balanço global de energia.
+
+\subsection{Configuração da PINN}
+A implementação usa o DeepXDE \cite{lu2021} com o backend PyTorch e precisão dupla. A rede tem 3 camadas ocultas de 32 neurônios, ativação $\tanh$ e inicialização de Glorot uniforme. São usados 1000 pontos de colocação no domínio (o DeepXDE amostrou 1024) e 200 nas faces. O treinamento segue as aulas: 4000 iterações de Adam com taxa de aprendizado $10^{-3}$, seguidas de até 3000 iterações de L-BFGS. A semente é 1234.
+
+Nos problemas inversos, um sensor na face externa fornece leituras igualmente espaçadas no tempo, amostradas da referência e acrescidas de ruído gaussiano com $\sigma=0{,}05$ K. Na identificação de $h$, o consumo é conhecido (ensaio de calibração com balança). O chute inicial é $h=10$ W/(m$^2$K), 25\% acima do valor verdadeiro. Na estimativa do consumo, $h$ é conhecido, e o chute inicial é $\dot m=0{,}05$ kg/h, 75\% abaixo do valor verdadeiro.
+
+\subsection{Estudos comparativos}
+Cada estudo altera um único fator em relação ao caso-base: (a) 300 e 1000 pontos de colocação (compósito, direto); (b) 6 e 24 leituras (compósito, inverso); (c) ativações $\tanh$ e $\sin$ (compósito, direto); (d) Biot abaixo e acima de 0,1 (aço e compósito). A repetibilidade foi avaliada com as sementes 1234 e 2024. As métricas são o erro absoluto médio (MAE) e o erro máximo sobre a malha da referência ($41\times361$ pontos).
+
+\section{Resultados e Discussão}
+
+\subsection{Verificação da solução de referência}
+A Tabela~\ref{tab:verif} e a Fig.~\ref{fig:verif} mostram que a referência implícita, o método das linhas e a série de autofunções concordam em $10^{-4}$ K. O balanço de energia fecha com resíduo relativo de $5\times10^{-8}$. No aço, a capacitância global difere da série em 0,001 K. No compósito, ela erra a temperatura do GLP em 0,40 K, ou 12,5\% de $\Delta T_{eq}$. A correção com o coeficiente global $U$ reduz esse erro para 0,018 K: quase todo o efeito de $Bi>0{,}1$ é a resistência da parede em série, e o restante vem da capacidade distribuída na espessura.
+
+\begin{table}[!t]
+\renewcommand{\arraystretch}{1.2}
+\caption{Temperaturas em $t=6$ h por métodos independentes [$^\circ$C]}
+\label{tab:verif}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Aço} & \multicolumn{2}{c}{Compósito} \\
+Método & GLP & Sup. & GLP & Sup. \\
+\midrule
+DF implícito (41 nós) & 21,9330 & 21,9343 & 21,5415 & 22,0215 \\
+Linhas + BDF (201 nós) & 21,9329 & 21,9343 & 21,5414 & 22,0214 \\
+Série de autofunções & 21,9329 & 21,9343 & 21,5414 & 22,0214 \\
+Cap. global ($h$) & \multicolumn{2}{c}{21,9341} & \multicolumn{2}{c}{21,9464} \\
+Cap. global ($U$) & \multicolumn{2}{c}{21,9329} & \multicolumn{2}{c}{21,5591} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig08_verificacao_referencia.png}
+\caption{Verificação da referência. Diferenças finitas implícitas, método das linhas com BDF e série de autofunções coincidem nos dois materiais. A capacitância global com $h$ só é adequada no aço; com o coeficiente global $U$, ela também aproxima o compósito.}
+\label{fig:verif}
+\end{figure*}
+
+A Fig.~\ref{fig:ref} mostra a física do problema. No aço, a diferença entre as faces é de 1 mK e a parede é isotérmica. No compósito, a parede sustenta 0,48 K, e a razão entre a queda na parede e a queda no ar (2,98 K) é o próprio número de Biot, 0,16, pois as duas resistências estão em série e são atravessadas pelo mesmo fluxo.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.9\textwidth]{fig01_referencia_df.png}
+\caption{Referência por diferenças finitas: temperatura do GLP e da superfície externa (esquerda) e perfil na espessura em relação à face interna em 1, 3 e 6 h (direita).}
+\label{fig:ref}
+\end{figure*}
+
+\subsection{PINN direta: aço e compósito}
+Com a separação de escalas, a PINN reproduz a referência com MAE de 0,0063 K no aço e 0,0045 K no compósito (Figs.~\ref{fig:aco} e \ref{fig:comp}). Os perfis na espessura em quatro instantes, as temperaturas na face interna e na superfície e os mapas $x$--$t$ coincidem com a referência. No aço, a PINN e a capacitância global se sobrepõem. No compósito, a capacitância global se afasta da temperatura do GLP, e o modelo distribuído é necessário. A face interna, molhada pelo GLP, faz aqui o papel do ponto mais distante da superfície convectiva, que numa placa simétrica seria o centro.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.84\textwidth]{fig02_direto_aco.png}
+\caption{Aço ($Bi=4{,}4\times10^{-4}$): perfis na espessura, temperaturas no GLP e na superfície, componentes da perda e mapas $x$--$t$ da referência, da PINN e do erro absoluto.}
+\label{fig:aco}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.84\textwidth]{fig03_direto_composito.png}
+\caption{Compósito ($Bi=0{,}16$): mesmos gráficos da Fig.~\ref{fig:aco}. O mapa mostra o gradiente na espessura, e a capacitância global deixa de representar o GLP.}
+\label{fig:comp}
+\end{figure*}
+
+\subsection{Formulação ingênua e separação de escalas}
+Com a mesma rede, os mesmos pontos e o mesmo treinamento, a formulação ingênua terminou com perda pequena e MAE de 0,66 K no aço, um erro de 20\% da queda total (Fig.~\ref{fig:ingenua}). Os coeficientes da ordem de $10^4$ permitem que a rede satisfaça os resíduos com uma solução fisicamente errada. A separação de escalas coloca cada termo na sua ordem de grandeza natural e reduz o erro em duas ordens de grandeza. Perda baixa, portanto, não garante solução correta, e a comparação com uma referência independente é indispensável.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig04_ingenua_vs_escalas.png}
+\caption{Aço: temperatura do GLP (esquerda) e perda total (direita) para as formulações ingênua e com separação de escalas.}
+\label{fig:ingenua}
+\end{figure}
+
+\subsection{PINN inversa: identificação de $h$}
+Com 24 leituras de um único sensor de superfície, a PINN identificou $h=8{,}021$ W/(m$^2$K) no aço (erro de 0,26\%) e $8{,}024$ W/(m$^2$K) no compósito (0,30\%), partindo de 10 W/(m$^2$K) (Fig.~\ref{fig:inv}). A rede também reconstrói a temperatura do GLP, que não é medida. O coeficiente $h$ é identificável porque aparece de duas formas na resposta: na constante de tempo $\tau$ e na queda de equilíbrio $\Delta T_{eq}$. Como $\dot m$ e $C_l$ são conhecidos no ensaio de calibração, os dois efeitos apontam para o mesmo valor.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig05_inverso_h.png}
+\caption{Identificação de $h$: leituras do sensor e reconstrução (esquerda), convergência de $h$ (centro) e temperatura do GLP inferida (direita).}
+\label{fig:inv}
+\end{figure*}
+
+\subsection{Estudos comparativos}
+A Tabela~\ref{tab:comp} e a Fig.~\ref{fig:comp_est} resumem os estudos.
+
+\begin{table}[!t]
+\renewcommand{\arraystretch}{1.2}
+\caption{Estudos comparativos (uma execução por caso)}
+\label{tab:comp}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+Caso & MAE [K] & Máx. [K] & $h$ est. & $t$ [s] \\
+\midrule
+(d) aço, direto & 0,0063 & 0,0340 & -- & 130 \\
+(d) comp., direto (base) & 0,0045 & 0,0170 & -- & 130 \\
+(a) comp., 300 pontos & 0,0031 & 0,0114 & -- & 75 \\
+(c) comp., $\sin$ & 0,0041 & 0,0199 & -- & 130 \\
+aço, ingênua & 0,6623 & 1,0252 & -- & 62 \\
+(d) aço, inv., 24 leit. & 0,0071 & 0,0367 & 8,021 & 114 \\
+(d) comp., inv., 24 leit. & 0,0066 & 0,0246 & 8,024 & 115 \\
+(b) comp., inv., 6 leit. & 0,0223 & 0,0748 & 7,831 & 111 \\
+comp., inv., semente 2024 & 0,0045 & 0,0169 & 8,013 & 137 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig06_estudos_comparativos.png}
+\caption{Estudos comparativos no compósito: perda total para 1000 e 300 pontos e para as ativações $\tanh$ e $\sin$ (esquerda); convergência de $h$ com 24 e 6 leituras e com outra semente (direita).}
+\label{fig:comp_est}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{(a) Pontos de colocação:} 300 pontos produziram erro semelhante ao de 1000 pontos (MAE de 0,003 e 0,005 K) com 40\% menos tempo. A solução é suave em $\xi$ e em $s$, e poucos pontos já cobrem a dinâmica. Com uma única execução por caso, essa diferença está dentro da variabilidade do treinamento e não indica que menos pontos sejam melhores.
+\item \textbf{(b) Leituras:} com 6 leituras, o erro em $h$ subiu de 0,3\% para 2,1\%, pois cada medição ruidosa pesa mais na estimativa.
+\item \textbf{(c) Ativação:} $\tanh$ e $\sin$ tiveram desempenho e custo equivalentes. A PINN precisa de derivadas segundas em $\xi$, e as duas funções são suaves. A ReLU tem derivada segunda nula e não serviria para esta equação.
+\item \textbf{(d) Biot:} com $Bi\ll0{,}1$, a PINN reproduz a capacitância global e não acrescenta informação. Com $Bi>0{,}1$, o modelo distribuído é necessário para prever a temperatura do GLP.
+\item \textbf{Repetibilidade:} com outra semente, $h$ variou de 8,024 para 8,013 W/(m$^2$K), o que indica a variabilidade do treinamento (cerca de 0,1\%).
+\end{itemize}
+Quanto ao custo, cada treinamento levou de 1 a 2 min em CPU, contra menos de 1 s das diferenças finitas implícitas. Com separação de escalas, todos os casos convergiram. O Adam apresentou picos isolados na perda, e o L-BFGS a reduziu em cerca de três ordens de grandeza (de $10^{-3}$ para $10^{-6}$ no aço; Fig.~\ref{fig:aco}). O maior erro se concentra nos primeiros minutos do transitório, quando a temperatura varia mais rápido.
+
+\subsection{Por que a vazão mássica? Aplicação ao consumo de GLP}
+Até aqui, $\dot m$ entrou apenas como dado. No equilíbrio, porém, a queda de temperatura é proporcional ao consumo, $\Delta T_{eq}=\dot m h_{fg}/(hA)$. Logo, com $h$ calibrado, a temperatura da parede informa o consumo: a sensibilidade é de 0,062 kg/h por kelvin. A mesma PINN inversa, agora com $\mu=\dot m/\dot m_{nom}$ como incógnita, foi aplicada ao botijão de aço (Fig.~\ref{fig:bonus} e Tabela~\ref{tab:bonus}).
+
+\begin{table}[!t]
+\renewcommand{\arraystretch}{1.2}
+\caption{Estimativa do consumo (aço, $h$ calibrado; verdadeiro: 0,20 kg/h)}
+\label{tab:bonus}
+\centering
+\begin{tabular}{lccc}
+\toprule
+Caso & $\dot m$ [kg/h] & Erro & Massa em 6 h [kg] \\
+\midrule
+6 h, 24 leituras & 0,1998 & 0,08\% & 1,199 \\
+1 h, 12 leituras & 0,1968 & 1,6\% & 1,181 \\
+6 h, viés de +0,2 K & 0,1863 & 6,8\% & 1,118 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig07_bonus_consumo.png}
+\caption{Estimativa do consumo: convergência de $\dot m$ (esquerda), massa consumida (centro) e pressão de vapor do propano calculada por Antoine com a temperatura do GLP reconstruída (direita).}
+\label{fig:bonus}
+\end{figure*}
+
+Com 6 h de medição, o consumo foi recuperado com erro de 0,08\%. Com 1 h ($t\approx0{,}5\,\tau$), a estimativa usa sobretudo a inclinação inicial e fica mais sensível ao ruído. O viés do sensor é o ponto crítico: 0,2 K equivalem a 6,5\% da queda medida de 3,07 K, e o consumo herdou 6,8\% de erro, valor coerente com a sensibilidade linear. Ao contrário do ruído, o viés não diminui com mais leituras. Integrado continuamente, ele produziria um consumo fantasma de cerca de 9 kg/mês, o que motiva um auto-zero do sensor nos períodos sem consumo.
+
+Com a temperatura do GLP reconstruída, a pressão segue de \eqref{eq:antoine}: de 9,53 bar a 25 $^\circ$C para 8,81 bar ao fim do ensaio (Fig.~\ref{fig:antoine}). A equação de Antoine difere do CoolProp \cite{bell2014} em cerca de 0,1\% nessa faixa, e a equação de Clapeyron aplicada a \eqref{eq:antoine} fornece $h_{fg}=334{,}8$ kJ/kg, em acordo com o valor adotado. O CoolProp também confirma $c_{p,l}=2719$ J/(kg K) a 25 $^\circ$C. Para uma mistura com metade de propano no líquido, a pressão a 25 $^\circ$C cai para 6,0 bar e o vapor tem 80\% de propano.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig09_antoine_raoult.png}
+\caption{Pressão de vapor do propano e do n-butano (Antoine, conferida com CoolProp) e de misturas pela lei de Raoult (esquerda); fração de propano no vapor (direita).}
+\label{fig:antoine}
+\end{figure}
+
+\subsection{Limitações e efeitos não modelados}
+\begin{itemize}
+\item \textbf{Resistência interna:} o contato perfeito despreza a convecção no líquido. Com $h_{int}$ entre 100 e 300 W/(m$^2$K), a diferença entre parede e líquido seria de 0,09 a 0,26 K, e $\tau$ aumentaria de 3 a 8\%. No regime de equilíbrio, o balanço na superfície, que liga $T_s$ a $\dot m$, não depende de $h_{int}$, mas a temperatura inferida do líquido e a pressão dependem.
+\item \textbf{Região de vapor:} a parte superior da parede está em contato com o vapor, que troca calor muito pior que o líquido. O modelo atribui toda a área ao líquido.
+\item \textbf{$h$ constante:} a convecção natural varia com $\Delta T^{1/4}$ e a radiação com $T^3$. Pela correlação de Churchill e Chu \cite{churchill1975,incropera2017}, $h_{conv}\approx2{,}2$ a $2{,}4$ W/(m$^2$K) ($Ra\approx3\times10^7$, laminar); com $\varepsilon=0{,}9$, $h_{rad}\approx5{,}3$ W/(m$^2$K). O total, de 7,5 a 7,7 W/(m$^2$K), é coerente com o valor adotado, e cerca de 70\% vem da radiação. O vento, quando presente, altera $h$.
+\item \textbf{Composição e massa:} o GLP foi tratado como propano puro, e $C_l$ e a área molhada diminuem ao longo do consumo.
+\item \textbf{Consumo e sensor:} o consumo é constante e o ruído é gaussiano sem deriva. Na prática, o consumo é intermitente e o sensor tem viés e tempo de resposta.
+\item \textbf{Dados sintéticos:} todos os resultados usam dados gerados pela referência.
+\end{itemize}
+Nenhum desses efeitos invalida a formulação, mas todos devem ser incorporados, um de cada vez, antes de uma aplicação real.
+
+\subsection{Quando a PINN é necessária?}
+Para o aço ($Bi\ll0{,}1$), a capacitância global resolve o problema direto com uma fórmula fechada. A PINN só reproduz esse resultado, com custo muito maior, e exige uma formulação cuidadosa por causa da rigidez. Para o compósito ($Bi>0{,}1$), o modelo distribuído é necessário, mas as diferenças finitas implícitas resolvem o problema direto em menos de 1 s. A vantagem da PINN aparece nos problemas inversos: a mesma implementação que resolve a física ajusta $h$ ou $\dot m$ aos dados de um sensor, sem laço externo de otimização.
+
+\section{Conclusão e Trabalhos Futuros}
+A Opção 3 foi resolvida para um problema real, a parede de um botijão de GLP em uso, nos dois regimes de Biot. A solução de referência foi confirmada por três métodos independentes, incluindo uma série de autofunções exata. No regime rígido do aço, a formulação ingênua falhou com perda baixa, e a separação de escalas reduziu o erro de 0,66 K para 0,006 K. A PINN inversa identificou $h$ com erro de 0,3\% a partir de um único sensor, e os estudos comparativos mostraram baixa sensibilidade à quantidade de pontos e à ativação suave, e maior sensibilidade à quantidade de leituras.
+
+Como aplicação, o consumo de GLP foi estimado a partir da temperatura da parede com erro abaixo de 2\% em janelas de 1 a 6 h. O viés do sensor é o principal risco. Os próximos passos, cada um investigado isoladamente, são: $h(T_s)$ com emissividade por tipo de recipiente; consumo intermitente, com uso das recuperações para medir $hA/C$ e fazer o auto-zero do sensor; estimativa do nível do líquido; composição da mistura; fusão das estimativas de massa; uma PINN paramétrica como mapa embarcado; e validação em bancada com balança de referência.
+
+\section*{Agradecimentos}
+O autor agradece aos professores Daniel Jonas Dezan e Paulo de Souza Silva pela disciplina e pelo material disponibilizado no repositório do curso.
+
+\begin{thebibliography}{99}
+
+\bibitem{raissi2019}
+M.~Raissi, P.~Perdikaris, and G.~E. Karniadakis, “Physics-informed neural networks: A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations,” \emph{J. Comput. Phys.}, vol.~378, pp. 686--707, 2019.
+
+\bibitem{cai2021}
+S.~Cai, Z.~Wang, S.~Wang, P.~Perdikaris, and G.~E. Karniadakis, “Physics-informed neural networks ({PINNs}) for heat transfer problems,” \emph{J. Heat Transfer}, vol.~143, no.~6, p. 060801, 2021.
+
+\bibitem{zobeiry2021}
+N.~Zobeiry and K.~D. Humfeld, “A physics-informed machine learning approach for solving heat transfer equation in advanced manufacturing and engineering applications,” \emph{Eng. Appl. Artif. Intell.}, vol.~101, p. 104232, 2021.
+
+\bibitem{he2021}
+Z.~He, F.~Ni, W.~Wang, and J.~Zhang, “A physics-informed deep learning method for solving direct and inverse heat conduction problems of materials,” \emph{Mater. Today Commun.}, vol.~29, p. 102719, 2021.
+
+\bibitem{asadzadeh2023}
+M.~Z. Asadzadeh, K.~Roppert, and P.~Raninger, “Material data identification in an induction hardening test rig with physics-informed neural networks,” \emph{Materials}, vol.~16, no.~14, p. 5013, 2023.
+
+\bibitem{bueno2025}
+L.~Bueno \emph{et al.}, “Convergence analysis of physics-informed neural networks and comparison with finite difference methods of the two-dimensional heat equation,” \emph{Proc. Ser. Braz. Soc. Comput. Appl. Math.}, vol.~11, no.~1, 2025.
+
+\bibitem{wang2021}
+S.~Wang, Y.~Teng, and P.~Perdikaris, “Understanding and mitigating gradient flow pathologies in physics-informed neural networks,” \emph{SIAM J. Sci. Comput.}, vol.~43, no.~5, pp. A3055--A3081, 2021.
+
+\bibitem{krishnapriyan2021}
+A.~S. Krishnapriyan, A.~Gholami, S.~Zhe, R.~M. Kirby, and M.~W. Mahoney, “Characterizing possible failure modes in physics-informed neural networks,” in \emph{Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol.~34, 2021.
+
+\bibitem{lu2021}
+L.~Lu, X.~Meng, Z.~Mao, and G.~E. Karniadakis, “{DeepXDE}: A deep learning library for solving differential equations,” \emph{SIAM Rev.}, vol.~63, no.~1, pp. 208--228, 2021.
+
+\bibitem{incropera2017}
+F.~P. Incropera, D.~P. DeWitt, T.~L. Bergman, and A.~S. Lavine, \emph{Fundamentals of Heat and Mass Transfer}, 8th~ed. Hoboken, NJ, USA: Wiley, 2017.
+
+\bibitem{churchill1975}
+S.~W. Churchill and H.~H.~S. Chu, “Correlating equations for laminar and turbulent free convection from a vertical plate,” \emph{Int. J. Heat Mass Transfer}, vol.~18, no.~11, pp. 1323--1329, 1975.
+
+\bibitem{leveque2007}
+R.~J. LeVeque, \emph{Finite Difference Methods for Ordinary and Partial Differential Equations}. Philadelphia, PA, USA: SIAM, 2007.
+
+\bibitem{nist}
+P.~J. Linstrom and W.~G. Mallard, Eds., \emph{NIST Chemistry WebBook, NIST Standard Reference Database 69}. Gaithersburg, MD, USA: NIST. Propano (CAS 74-98-6) e n-butano (CAS 106-97-8): parâmetros de Antoine e propriedades de saturação.
+
+\bibitem{bell2014}
+I.~H. Bell, J.~Wronski, S.~Quoilin, and V.~Lemort, “Pure and pseudo-pure fluid thermophysical property evaluation and the open-source thermophysical property library {CoolProp},” \emph{Ind. Eng. Chem. Res.}, vol.~53, no.~6, pp. 2498--2508, 2014.
+
+\bibitem{repo}
+P.~de Souza Silva and D.~J. Dezan, “HeatTransferPINN: repositório da disciplina,” 2026. [Online]. Disponível: \url{https://github.com/Paulo-de-Souza/HeatTransferPINN}
+
+\end{thebibliography}
+
+\appendices
+\section{Códigos e Reprodutibilidade}
+Os códigos estão no repositório do projeto, \url{https://github.com/engnivaldop/projeto-opcao3-pinns}:
+\begin{itemize}
+\item \texttt{Projeto\_Opcao3\_Botijao\_P13.ipynb}: referência por diferenças finitas, capacitância global, PINN direta e inversa, estudos comparativos e estimativa de consumo (versão executada com as saídas em \texttt{\_executado.ipynb});
+\item \texttt{verificacao\_independente.py} (pasta \texttt{verificacao}): método das linhas, série de autofunções, balanço de energia, Antoine, Raoult e Clapeyron (gera as Figs.~\ref{fig:verif} e \ref{fig:antoine}).
+\end{itemize}
+O notebook se baseia nas Aulas 03 e 08 do repositório da disciplina \cite{repo}. As iterações do Adam podem ser reduzidas para uma execução mais rápida no Google Colab.
+
+\section{Grupos Adimensionais da Separação de Escalas}
+Substituindo $\theta=\theta_l+\delta\varphi$ em \eqref{eq:adim}, obtém-se $\partial^2\theta/\partial\xi^2=\delta\,\partial^2\varphi/\partial\xi^2$, pois $\theta_l$ não depende de $\xi$. Dividindo a equação de condução por $Fo_f\delta$, resulta a primeira de \eqref{eq:sep}. Na face externa, $\delta\,\partial\varphi/\partial\xi=-Bi\,\theta$ e $Bi=\lambda\delta$. Na face interna, $\partial\theta/\partial\xi=\delta\,\partial\varphi/\partial\xi$. Os coeficientes resultantes, $Fo_f\delta$ e $\Gamma\delta$, são da ordem de 4 a 23 nos dois materiais, enquanto $Fo_f$ e $\Gamma$ originais variam de 22 a $4\times10^4$.
+
+\end{document}

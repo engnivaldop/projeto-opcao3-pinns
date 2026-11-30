@@ -53,7 +53,7 @@ Para o P13 de aço com 0,20 kg/h (um queimador doméstico), $\Delta T_{eq}\appro
 
 | Caso | Resultado |
 |---|---|
-| Referência | diferenças finitas implícitas (Euler explícito exigiria ~27 milhões de passos no aço: problema rígido) |
+| Referência | diferenças finitas implícitas (Euler explícito exigiria ~1,3·10⁸ passos no aço: problema rígido) |
 | PINN direta com separação de escalas, $\theta=\theta_l(s)+\delta\,\varphi(\xi,s)$ | MAE ≈ 0,006 K (aço) e 0,005 K (compósito) |
 | PINN ingênua (sem separação de escalas) | MAE ≈ 0,66 K: perda baixa com temperatura errada |
 | PINN inversa para $h$ (1 sensor de superfície, 24 leituras, ruído 0,05 K) | erro ≈ 0,3%; com 6 leituras, ≈ 2,1% |
@@ -144,7 +144,7 @@ Com registro contínuo de dados (datalog), a massa no recipiente tem **três est
 | Nível | contraste térmico na rampa matinal | ~1/dia | absoluta | grosseira no aço |
 | Capacidade térmica $C$ | $\tau=C/(hA)$ na recuperação | a cada uso | absoluta, sem sensor extra | depende de $h$ |
 
-**$C$ é dominada pelo líquido.** Com o P13 cheio, ≈ 32 kJ/K vêm do GLP e ≈ 6,7 kJ/K da parede ($\tau\approx2$ h). Com 2 kg restantes, $C\approx12$ kJ/K ($\tau\approx0{,}6$ h). Como $\varepsilon$ é fixo por tipo de recipiente, cada recuperação mede a massa restante.
+**$C$ é dominada pelo líquido.** Com o P13 cheio, ≈ 35 kJ/K vêm do GLP e ≈ 6,7 kJ/K da parede ($\tau\approx2$ h). Com 2 kg restantes, $C\approx12$ kJ/K ($\tau\approx0{,}6$ h). Como $\varepsilon$ é fixo por tipo de recipiente, cada recuperação mede a massa restante.
 
 **Fusão:**
 1. Nível e $C$ fornecem âncoras absolutas.
@@ -193,7 +193,7 @@ A balança é adequada como **referência de laboratório**, embora seja inviáv
 
 | Tipo | Itens |
 |---|---|
-| **Simulado no notebook** (dados sintéticos, modelo 1D, propano puro, $h$ constante) | erros de PINN direta e inversa, erro do bônus com 6 h, 1 h e viés de 0,2 K; $\tau\approx2$ h; $\Delta T_{eq}\approx3{,}2$ K; ~27 milhões de passos explícitos |
+| **Simulado no notebook** (dados sintéticos, modelo 1D, propano puro, $h$ constante) | erros de PINN direta e inversa, erro do bônus com 6 h, 1 h e viés de 0,2 K; $\tau\approx2$ h; $\Delta T_{eq}\approx3{,}2$ K; ~1,3·10⁸ passos explícitos |
 | **Estimativa de ordem de grandeza** (contas de verificação, não simuladas) | $h_{conv}\approx2{,}1$ e $h_{rad}\approx5{,}4$ W/(m²K); fração radiativa ~70%; consumo fantasma ~9 kg/mês **sem correção** (motiva o auto-zero; com zero diário de 0,02 K, ~0,9 kg/mês); atraso térmico noturno ~1 K; espalhamento axial ~10 cm (aço) e ~1 cm (compósito); pulso de ~0,3 W e tabela de K/W; $C$ cheio e com 2 kg; 1 kg ≈ 2 cm de nível; contraste passivo de "alguns kelvin" |
 | **A confirmar em fonte primária** | limite de potência para componentes pequenos da ABNT NBR IEC 60079-11 (da ordem de 1,3 W para T4); classificação de área de centrais de GLP (ABNT NBR 13523 e NBR IEC 60079-10-1); requisitos INMETRO para equipamentos Ex; emissividade da pintura padrão; capacidade de vaporização natural por tipo de recipiente |
 | **Conhecimento de campo do autor** (premissas de mercado, não demonstradas) | inviabilidade da balança em recipientes transportáveis; tanques comerciais em abrigos; padrão de consumo residencial concentrado; repintura padronizada a cada reenvase; condensação como indicador de subdimensionamento |

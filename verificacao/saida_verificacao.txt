@@ -1,0 +1,15 @@
+          método                        T_GLP(6 h)  T_sup(6 h)
+Aço       DF implícito (notebook)          21.9330     21.9343
+Aço       linhas + BDF, 201 nós            21.9329     21.9343
+Aço       série de autofunções             21.9329     21.9343
+Aço       capacitância global (h)          21.9341
+Aço       capacitância global (U)          21.9329
+          balanço: ΔE = -128321 J; Q_ar − Q_evap = -128339 J (Q_ar por trapézios em 73 instantes)
+Compósito DF implícito (notebook)          21.5415     22.0215
+Compósito linhas + BDF, 201 nós            21.5414     22.0214
+Compósito série de autofunções             21.5414     22.0214
+Compósito capacitância global (h)          21.9464
+Compósito capacitância global (U)          21.5591
+          balanço: ΔE = -146419 J; Q_ar − Q_evap = -146418 J (Q_ar por trapézios em 73 instantes)
+Clapeyron a 25 °C: h_fg = T (v_v − v_l) dP/dT = 334.8 kJ/kg (adotado: 335)
+Figuras fig08 e fig09 salvas.
