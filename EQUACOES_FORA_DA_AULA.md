@@ -83,7 +83,7 @@ A coluna **No artigo?** indica se o `main.tex` já apresenta e explica a equaç�
 | 4.1 | Calor de evaporação $\dot Q_{evap}=\dot m\,h_{fg}$ | **Novo**: calor latente não foi tratado em aula | ✅ |
 | 4.2 | Potência do queimador $P=\dot m\cdot PCI$ ($PCI=46{,}35$ MJ/kg, 0,20 kg/h → 2,6 kW) | **Novo** | ✅ |
 | 4.3 | Antoine: $\log_{10}P=A-B/(T+C)$ | **Novo** | ✅ Eq. 9 |
-| 4.4 | Raoult: $P=x_pP_p^{sat}+x_bP_b^{sat}$, $y_p=x_pP_p^{sat}/P$ | **Novo** | ✅ |
+| 4.4 | Raoult: $P=x_pP_p^{sat}+x_bP_b^{sat}$, $y_p=x_pP_p^{sat}/P$ | **Novo** | ❌ removido (o artigo trata só de propano puro; continua no notebook e no slide 6) |
 | 4.5 | Clapeyron: $h_{fg}=T(v_v-v_l)\,dP^{sat}/dT$ | **Novo** | ✅ |
 | 4.6 | Sensibilidade $\partial\dot m/\partial T = hA/h_{fg}$ (0,062 kg/h por K) | **Novo** (derivada de 1.5) | ✅ valor |
 | 4.7 | Consumo fantasma $= (hA/h_{fg})\cdot b\cdot t$, com viés $b$ | **Novo** | ⚠️ só o valor (9 kg/mês), Seção IV-H |
