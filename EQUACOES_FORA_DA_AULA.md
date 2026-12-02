@@ -2,6 +2,8 @@
 
 ## Como este levantamento foi feito
 
+> A coluna "No artigo?" usa a numeração da **versão estendida** (`artigo/main.tex`). A versão de entrega (`artigo/main_reduzido.tex`, 6 páginas) mantém as equações do modelo, da referência implícita e da PINN, mas não traz a série de autofunções, Antoine, Clapeyron nem a correlação de Churchill–Chu por extenso.
+
 **Material da disciplina consultado:** repositório `Paulo-de-Souza/HeatTransferPINN`, commit `f841dc3` de 17/11/2026, incluindo:
 - os notebooks das Aulas 00, 03 (Partes 0 a 3), 05 (Blasius), 06, 07 e 08;
 - os slides em PDF das Aulas 06 e 07 e as duas aulas complementares;
