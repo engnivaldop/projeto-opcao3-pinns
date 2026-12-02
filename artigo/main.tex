@@ -374,7 +374,7 @@ Caso & $\dot m$ [kg/h] & Erro & Massa em 6 h [kg] \\
 
 O viés do sensor é o fator crítico: 0,2 K equivalem a 6,5\% da queda medida de 3,07 K, e o consumo herdou 6,8\% de erro, coerente com a sensibilidade linear. Ao contrário do ruído, o viés não diminui com mais leituras. Integrado continuamente, ele produziria um consumo fantasma de cerca de 9 kg/mês, quase a carga de um P13. Esse resultado define o principal requisito de projeto: o viés entre o sensor da parede e o sensor do ar deve ser medido e removido, o que é possível nos períodos sem consumo, quando a parede tende a $T_\infty$.
 
-Com a temperatura do GLP reconstruída, a pressão segue de \eqref{eq:antoine}: de 9,53 bar a 25 $^\circ$C para 8,81 bar ao fim do ensaio (Fig.~\ref{fig:antoine}). A equação de Antoine difere do CoolProp \cite{bell2014} em cerca de 0,1\% nessa faixa, e a equação de Clapeyron aplicada a \eqref{eq:antoine} fornece $h_{fg}=334{,}8$ kJ/kg, em acordo com o valor adotado; o CoolProp também confirma $c_{p,l}=2719$ J/(kg K) a 25 $^\circ$C. Para uma mistura com metade de propano no líquido, a pressão a 25 $^\circ$C cai para 6,0 bar e o vapor tem 80\% de propano.
+Com a temperatura do GLP reconstruída, a pressão segue de \eqref{eq:antoine}: de 9,53 bar a 25 $^\circ$C para 8,81 bar ao fim do ensaio (Fig.~\ref{fig:antoine}). A equação de Antoine difere do CoolProp \cite{bell2014} em cerca de 0,1\% nessa faixa, e a equação de Clapeyron aplicada a \eqref{eq:antoine} fornece $h_{fg}=334{,}8$ kJ/kg, em acordo com o valor adotado; o CoolProp também confirma $c_{p,l}=2719$ J/(kg K) a 25 $^\circ$C.
 
 \begin{figure}[!t]
 \centering
