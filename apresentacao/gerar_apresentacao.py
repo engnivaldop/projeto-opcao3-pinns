@@ -303,7 +303,11 @@ s = novo_slide("Fora da aula: evaporação, Antoine e Raoult", "4 · Novidades",
     "saturação, dada pela equação de Antoine; conferi com o CoolProp e o erro é de 0,1 %. Pela equação de Clapeyron, "
     "a derivada de Antoine devolve o calor latente: 334,8 contra 335 adotado. O GLP real é mistura: pela lei de Raoult "
     "a pressão total é a soma das pressões parciais, o propano puro é o limite superior e o vapor sai mais rico em "
-    "propano. Por fim, o h de 8 é coerente com convecção natural mais radiação, e 70 % dele é radiação."))
+    "propano. Por fim, o h de 8 é coerente com convecção natural mais radiação, e 70 % dele é radiação.\n\n"
+    "APOIO (fonte de Antoine): os coeficientes vêm do NIST Chemistry WebBook, que os ajustou aos dados de "
+    "Helgeson e Sage (1967) para o propano, válidos de 277,6 a 360,8 K (4 a 88 °C), e de Das, Reed e Eubank (1973) "
+    "para o n-butano, válidos de 272,66 a 425 K. Toda a faixa de operação (5 a 35 °C) está dentro da validade: "
+    "não há extrapolação."))
 texto(s, Inches(0.5), Inches(1.3), Inches(6.4), Inches(0.5), "Vazão mássica e calor latente", tam=19, cor=VERDE,
       negrito=True)
 imagem(s, eq("qevap", r"\dot Q_{evap}=\dot m\,h_{fg}=\frac{0{,}20}{3600}\cdot 335\,000\approx 18{,}6\ \mathrm{W}"),
@@ -322,6 +326,10 @@ texto(s, Inches(0.5), Inches(5.6), Inches(6.4), Inches(1.3), [
     "Clapeyron com Antoine → **h_fg = 334,8 kJ/kg** (adotado: 335)",
     "h = convecção natural (≈ 2,3) **+ radiação (≈ 5,3)** ≈ 7,6 W/(m²K)",
 ], tam=15)
+texto(s, Inches(0.5), Inches(6.5), Inches(6.4), Inches(0.5), [
+    "Fonte: NIST Chemistry WebBook (SRD 69). Propano: Helgeson & Sage (1967), 277,6–360,8 K; "
+    "n-butano: Das, Reed & Eubank (1973), 272,66–425 K.",
+], tam=10)
 imagem(s, PROJ / "fig09_antoine_raoult.png", Inches(7.05), Inches(1.45), w=Inches(6.0))
 caixa_destaque(s, Inches(7.1), Inches(3.75), Inches(5.9), Inches(2.95), [
     ("Leitura do gráfico", 0),

@@ -100,11 +100,11 @@ A parte transiente $w=\theta-\theta_{ss}$ é expandida em autofunções $X_n(\xi
 Como o autovalor aparece na condição de contorno da face interna, as autofunções são ortogonais com o produto interno $\langle f,g\rangle=\int_0^1 fg\,d\xi+r f(0)g(0)$. Para $Bi\to0$, o primeiro autovalor satisfaz $\beta_1^2\approx Bi/(1+r)$, e o primeiro modo recupera a capacitância global \eqref{eq:lumped}. A Seção~\ref{sec:biot} quantifica como essa aproximação se degrada quando $Bi$ cresce.
 
 \subsection{Termodinâmica do GLP}
-O calor retirado do líquido é $\dot m h_{fg}$. Com o poder calorífico inferior do propano (46,35 MJ/kg), o consumo de 0,20 kg/h corresponde a 2,6 kW, valor típico de um queimador doméstico. A pressão no recipiente é a pressão de saturação na temperatura do líquido, dada para o propano pela equação de Antoine \cite{nist} (válida entre 277,6 e 360,8 K):
+O calor retirado do líquido é $\dot m h_{fg}$. Com o poder calorífico inferior do propano (46,35 MJ/kg), o consumo de 0,20 kg/h corresponde a 2,6 kW, valor típico de um queimador doméstico. A pressão no recipiente é a pressão de saturação na temperatura do líquido, dada para o propano pela equação de Antoine, com coeficientes ajustados pelo NIST \cite{nist} aos dados de Helgeson e Sage \cite{helgeson1967} e válidos entre 277,6 e 360,8 K (4 a 88~$^\circ$C), faixa que contém toda a operação estudada:
 \begin{equation}
 \log_{10}P\,[\mathrm{bar}]=4{,}53678-\frac{1149{,}36}{T\,[\mathrm{K}]+24{,}906}. \label{eq:antoine}
 \end{equation}
-O GLP comercial é uma mistura de propano e butano. Pela lei de Raoult, $P=x_pP_p^{sat}+x_bP_b^{sat}$ e a fração de propano no vapor é $y_p=x_pP_p^{sat}/P$. Como o butano tem pressão de saturação menor, o propano puro fornece um limite superior para a pressão, e o vapor retirado é mais rico em propano que o líquido. A equação de Clapeyron, $h_{fg}=T\,(v_v-v_l)\,dP^{sat}/dT$, permite conferir o calor latente adotado a partir de \eqref{eq:antoine}.
+O GLP comercial é uma mistura de propano e butano. Para o n-butano, os coeficientes são $A=4{,}35576$, $B=1175{,}581$ e $C=-2{,}071$, válidos entre 272,66 e 425 K \cite{nist,das1973}. Pela lei de Raoult, $P=x_pP_p^{sat}+x_bP_b^{sat}$ e a fração de propano no vapor é $y_p=x_pP_p^{sat}/P$. Como o butano tem pressão de saturação menor, o propano puro fornece um limite superior para a pressão, e o vapor retirado é mais rico em propano que o líquido. A equação de Clapeyron, $h_{fg}=T\,(v_v-v_l)\,dP^{sat}/dT$, permite conferir o calor latente adotado a partir de \eqref{eq:antoine}.
 
 \section{Metodologia}
 
@@ -451,7 +451,13 @@ R.~J. LeVeque, \emph{Finite Difference Methods for Ordinary and Partial Differen
 E.~Hairer and G.~Wanner, \emph{Solving Ordinary Differential Equations II: Stiff and Differential-Algebraic Problems}, 2nd~ed. Berlin, Germany: Springer, 1996.
 
 \bibitem{nist}
-P.~J. Linstrom and W.~G. Mallard, Eds., \emph{NIST Chemistry WebBook, NIST Standard Reference Database 69}. Gaithersburg, MD, USA: NIST. Propano (CAS 74-98-6) e n-butano (CAS 106-97-8): parâmetros de Antoine e propriedades de saturação.
+P.~J. Linstrom and W.~G. Mallard, Eds., \emph{NIST Chemistry WebBook, NIST Standard Reference Database Number 69}. Gaithersburg, MD, USA: National Institute of Standards and Technology, doi: 10.18434/T4D303. Propano (CAS 74-98-6) e n-butano (CAS 106-97-8), parâmetros da equação de Antoine. [Online]. Disponível: \url{https://webbook.nist.gov}. Acesso em: 2 dez. 2026.
+
+\bibitem{helgeson1967}
+N.~L. Helgeson and B.~H. Sage, ``Latent heat of vaporization of propane,'' \emph{J. Chem. Eng. Data}, vol.~12, no.~1, pp. 47--49, 1967, doi: 10.1021/je60032a015.
+
+\bibitem{das1973}
+T.~R. Das, C.~O. Reed, Jr., and P.~T. Eubank, ``PVT surface and thermodynamic properties of n-butane,'' \emph{J. Chem. Eng. Data}, vol.~18, no.~3, pp. 244--253, 1973, doi: 10.1021/je60058a002.
 
 \bibitem{bell2014}
 I.~H. Bell, J.~Wronski, S.~Quoilin, and V.~Lemort, “Pure and pseudo-pure fluid thermophysical property evaluation and the open-source thermophysical property library {CoolProp},” \emph{Ind. Eng. Chem. Res.}, vol.~53, no.~6, pp. 2498--2508, 2014.
