@@ -58,7 +58,7 @@ Esta conferência foi feita em 30/11/2026 e se baseia no enunciado `projeto_pinn
 | Relatório no formato IEEE em duas colunas, com Introdução, Fundamentação, Metodologia, Resultados, Conclusão, Referências e Apêndices | ✅ `artigo/main.tex` |
 | Repositório com notebooks, códigos, gráficos e o relatório em PDF | ✅ `artigo/Artigo_Opcao3_Botijao_P13.pdf`, compilado localmente com as figuras reais (falta só o sobrenome) |
 | Código organizado: referência, treino, avaliação e estudos | ✅ |
-| Nome completo do estudante | ⚠️ falta preencher `[Sobrenome]` no artigo e na capa dos slides |
+| Nome completo do estudante | ✅ Nivaldo Pereira de Souza Junior (artigo e capa dos slides) |
 
 ## 2. Verificação das equações e do raciocínio
 

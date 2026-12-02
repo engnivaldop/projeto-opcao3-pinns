@@ -19,7 +19,7 @@
 
 \title{Estimativa do Consumo de GLP pela Temperatura da Parede do Recipiente: Modelagem Térmica, PINN com Separação de Escalas e Identificação de Parâmetros}
 
-\author{Nivaldo~[Sobrenome]%
+\author{Nivaldo~Pereira~de~Souza~Junior%
 \thanks{Universidade Federal do ABC (UFABC). Trabalho desenvolvido na disciplina Tópicos Especiais de Energia -- Transferência de Calor utilizando PINNs, 3º quadrimestre de 2026, sob orientação dos professores Daniel Jonas Dezan e Paulo de Souza Silva.}}
 
 \markboth{Estimativa do consumo de GLP pela temperatura da parede}%
@@ -28,7 +28,7 @@
 \maketitle
 
 \begin{abstract}
-Medir o consumo de gás liquefeito de petróleo (GLP) em recipientes transportáveis é caro com medidores de vazão e pouco robusto com balanças, cujas células de carga sofrem com os impactos da troca do botijão. Este trabalho investiga uma alternativa de baixo custo: inferir o consumo a partir da temperatura da parede do recipiente, que cai porque a evaporação retira calor latente do líquido. O recipiente foi modelado como uma parede com condução transiente, convecção e radiação externas, e uma condição de contorno interna que representa o GLP como reservatório de capacidade térmica finita com sumidouro de evaporação. O coeficiente externo foi estimado pela física (convecção natural e radiação, 7,5 W/(m$^2$K)), e dois materiais de recipiente cobrem os regimes de Biot 0,00044 (aço) e 0,16 (compósito). Mostra-se que modelos simplificados falham: um modelo sem a capacidade do líquido erra a dinâmica por um fator 5,5, e a capacitância global erra 12,5\% no compósito, com erro que cresce linearmente com Biot. A solução de referência por diferenças finitas implícitas, necessária porque o sistema do aço tem razão de rigidez de $9\times10^7$, foi confirmada por três métodos independentes em $10^{-4}$ K. Uma PINN na formulação adimensional direta terminou com perda 54 vezes menor que a da solução correta e erro de 0,66 K; a formulação com separação de escalas proposta reduziu o erro para 0,006 K. Com um único sensor de superfície, a PINN identificou o coeficiente externo com erro de 0,3\% e o consumo com erro de 0,08\% em 6 h. Um viés de 0,2 K no sensor elevou o erro para 6,8\%, o que define o principal requisito de projeto do medidor.
+Medir o consumo de gás liquefeito de petróleo (GLP) em recipientes transportáveis é caro com medidores de vazão e pouco robusto com balanças, cujas células de carga sofrem com os impactos da troca do botijão. Este trabalho investiga uma alternativa de baixo custo: inferir o consumo a partir da temperatura da parede do recipiente, que cai porque a evaporação retira calor latente do líquido. O recipiente foi modelado como uma parede com condução transiente, convecção e radiação externas, e uma condição de contorno interna que representa o GLP como reservatório de capacidade térmica finita com sumidouro de evaporação. O coeficiente externo foi estimado pela física (convecção natural e radiação, 7,5 W/(m$^2$K)), e dois materiais de recipiente cobrem os regimes de Biot 0,00044 (aço) e 0,16 (compósito). Mostra-se que modelos simplificados falham: um modelo sem a capacidade do líquido erra a dinâmica por um fator 5,5, e a capacitância global erra 12,5\% no compósito, com erro que cresce linearmente com Biot. A solução de referência por diferenças finitas implícitas, necessária porque o sistema do aço tem razão de rigidez de $9\times10^7$, foi confirmada por três métodos independentes em $10^{-4}$ K. Uma PINN na formulação adimensional sem separação de escalas terminou com perda 54 vezes menor que a da solução correta e erro de 0,66 K; a formulação com separação de escalas proposta reduziu o erro para 0,006 K. Com um único sensor de superfície, a PINN identificou o coeficiente externo com erro de 0,3\% e o consumo com erro de 0,08\% em 6 h. Um viés de 0,2 K no sensor elevou o erro para 6,8\%, o que define o principal requisito de projeto do medidor.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -46,7 +46,7 @@ As contribuições deste trabalho são:
 \begin{enumerate}
 \item a formulação do problema térmico do recipiente em uso, com uma condição de contorno capacitiva para o GLP e o coeficiente externo estimado pela física;
 \item a demonstração, com resultados quantitativos, de onde modelos simplificados falham (modelo sem o líquido, capacitância global em função do Biot, integração explícita no regime rígido);
-\item uma formulação de PINN com separação de escalas que resolve o caso rígido do aço, e um diagnóstico que explica por que a formulação direta termina com perda baixa e solução errada;
+\item uma formulação de PINN com separação de escalas que resolve o caso rígido do aço, e um diagnóstico que explica por que a formulação sem separação de escalas termina com perda baixa e solução errada;
 \item a identificação do coeficiente externo e do consumo a partir de um único sensor de superfície, com análise de sensibilidade ao número de leituras, à duração da janela e ao viés do sensor.
 \end{enumerate}
 
@@ -176,7 +176,7 @@ A perda é a soma, com pesos unitários, dos erros quadráticos médios de cada 
 \begin{equation}
 \mathcal{L}=\mathcal{L}_{EDP}+\mathcal{L}_{\theta_l}+\mathcal{L}_{ext}+\mathcal{L}_{int}+\mathcal{L}_{dados}, \label{eq:perda}
 \end{equation}
-em que $\mathcal{L}_{EDP}$ e $\mathcal{L}_{\theta_l}$ são avaliados nos pontos de colocação do domínio, $\mathcal{L}_{ext}$ e $\mathcal{L}_{int}$ nas faces, e $\mathcal{L}_{dados}$ nas leituras do sensor. Para comparação, a formulação direta usa uma saída, $\theta=s\,N(\xi,s)$, e os resíduos de \eqref{eq:adim}.
+em que $\mathcal{L}_{EDP}$ e $\mathcal{L}_{\theta_l}$ são avaliados nos pontos de colocação do domínio, $\mathcal{L}_{ext}$ e $\mathcal{L}_{int}$ nas faces, e $\mathcal{L}_{dados}$ nas leituras do sensor. Para comparação, a formulação sem separação de escalas usa uma saída, $\theta=s\,N(\xi,s)$, e os resíduos de \eqref{eq:adim}.
 
 A implementação usa o DeepXDE \cite{lu2021} com PyTorch em precisão dupla: 3 camadas ocultas de 32 neurônios, inicialização de Glorot uniforme, 1000 pontos de colocação no domínio (1024 amostrados) e 200 nas faces, 4000 iterações de Adam ($10^{-3}$) seguidas de até 3000 de L-BFGS, semente 1234. A ativação de referência é $\tanh$. Como alternativa, avaliou-se $\sin$: ela é infinitamente derivável, suas derivadas não saturam, e a solução exata deste problema é uma combinação de senos e cossenos (Eq.~\eqref{eq:caract}), o que a torna uma candidata natural \cite{sitzmann2020}. A ReLU foi descartada porque sua derivada segunda é nula, e a sigmoide, por ser um $\tanh$ deslocado e reescalado.
 
@@ -245,7 +245,7 @@ A Fig.~\ref{fig:biot} varre o número de Biot alterando apenas a condutividade d
 \label{fig:biot}
 \end{figure*}
 
-\subsection{PINN direta}
+\subsection{PINN no problema direto}
 Com a separação de escalas, a PINN reproduz a referência com MAE de 0,0063 K no aço e 0,0045 K no compósito (Figs.~\ref{fig:aco} e \ref{fig:comp}). Os perfis na espessura em quatro instantes, as temperaturas na face interna e na superfície e os mapas $x$--$t$ coincidem com a referência. No aço, a PINN e a capacitância global se sobrepõem; no compósito, a capacitância global se afasta da temperatura do GLP. Como a parede não é simétrica, a face interna, molhada pelo GLP e mais distante da superfície convectiva, faz aqui o papel que o centro tem numa placa simétrica.
 
 \begin{figure*}[!t]
@@ -263,13 +263,13 @@ Com a separação de escalas, a PINN reproduz a referência com MAE de 0,0063 K 
 \end{figure*}
 
 \subsection{Perda baixa não garante solução correta}
-Com a mesma rede, os mesmos pontos e o mesmo treinamento, a formulação direta terminou no aço com MAE de 0,66 K, 20\% da queda total (Tabela~\ref{tab:perda} e Fig.~\ref{fig:perda}). A solução obtida é praticamente uma reta entre a temperatura inicial e a final: acerta o ponto final e erra o transitório em até 1 K. Sua perda final, $2{,}3\times10^{-8}$, é 54 vezes \emph{menor} que a da solução correta obtida com separação de escalas ($1{,}3\times10^{-6}$). Escolher o modelo pela menor perda levaria, portanto, à solução errada.
+Com a mesma rede, os mesmos pontos e o mesmo treinamento, a formulação sem separação de escalas terminou no aço com MAE de 0,66 K, 20\% da queda total (Tabela~\ref{tab:perda} e Fig.~\ref{fig:perda}). A solução obtida é praticamente uma reta entre a temperatura inicial e a final: acerta o ponto final e erra o transitório em até 1 K. Sua perda final, $2{,}3\times10^{-8}$, é 54 vezes \emph{menor} que a da solução correta obtida com separação de escalas ($1{,}3\times10^{-6}$). Escolher o modelo pela menor perda levaria, portanto, à solução errada.
 
-A causa é a escala dos termos da perda. Na formulação direta do aço, os termos que carregam a física são da ordem de $10^{-4}$: a face externa exige $\partial\theta/\partial\xi=-Bi\,\theta$, e os demais termos são divididos por $Fo_f$ e $\Gamma$. Para quantificar isso sem treinar nenhuma rede, a perda foi calculada em dois campos conhecidos: a solução exata e uma solução fisicamente absurda em que o ar não repõe calor ($h=0$), cuja queda em 6 h é de 9,6 K em vez de 3,1 K. Na formulação direta, a solução absurda custa apenas $5{,}8\times10^{-7}$; com separação de escalas, custa 1,9, cerca de três milhões de vezes mais. Na formulação direta, eliminar a convecção quase não altera a perda, e o otimizador não recebe gradiente que o conduza à solução física. A separação de escalas coloca o termo do ar em ordem 1 ($\lambda\approx0{,}8$), e errar a física passa a custar caro. Como controle, a mesma formulação direta aplicada ao compósito ($Fo_f=100$, $\Gamma=22$) acerta, com MAE de 0,0015 K: a falha decorre da rigidez, e não da implementação. Esse comportamento é consistente com os desequilíbrios de gradiente entre termos da perda descritos na literatura \cite{wang2021,krishnapriyan2021}, e mostra que a validação contra uma referência independente é indispensável.
+A causa é a escala dos termos da perda. Na formulação sem separação do aço, os termos que carregam a física são da ordem de $10^{-4}$: a face externa exige $\partial\theta/\partial\xi=-Bi\,\theta$, e os demais termos são divididos por $Fo_f$ e $\Gamma$. Para quantificar isso sem treinar nenhuma rede, a perda foi calculada em dois campos conhecidos: a solução exata e uma solução fisicamente absurda em que o ar não repõe calor ($h=0$), cuja queda em 6 h é de 9,6 K em vez de 3,1 K. Sem separação, a solução absurda custa apenas $5{,}8\times10^{-7}$; com separação de escalas, custa 1,9, cerca de três milhões de vezes mais. Sem separação, eliminar a convecção quase não altera a perda, e o otimizador não recebe gradiente que o conduza à solução física. A separação de escalas coloca o termo do ar em ordem 1 ($\lambda\approx0{,}8$), e errar a física passa a custar caro. Como controle, a mesma formulação sem separação aplicada ao compósito ($Fo_f=100$, $\Gamma=22$) acerta, com MAE de 0,0015 K: a falha decorre da rigidez, e não da implementação. Esse comportamento é consistente com os desequilíbrios de gradiente entre termos da perda descritos na literatura \cite{wang2021,krishnapriyan2021}, e mostra que a validação contra uma referência independente é indispensável.
 
 \begin{table}[!t]
 \renewcommand{\arraystretch}{1.2}
-\caption{Formulação direta $\times$ separação de escalas}
+\caption{Formulação sem $\times$ com separação de escalas}
 \label{tab:perda}
 \centering
 \setlength{\tabcolsep}{4pt}
@@ -277,20 +277,20 @@ A causa é a escala dos termos da perda. Na formulação direta do aço, os term
 \toprule
 Caso & MAE [K] & Máx. [K] & Perda final \\
 \midrule
-Aço, formulação direta & 0,662 & 1,025 & $2{,}3\times10^{-8}$ \\
-Aço, separação de escalas & 0,0063 & 0,034 & $1{,}3\times10^{-6}$ \\
-Compósito, formulação direta & 0,0015 & 0,014 & $3{,}5\times10^{-8}$ \\
+Aço, sem separação & 0,662 & 1,025 & $2{,}3\times10^{-8}$ \\
+Aço, com separação & 0,0063 & 0,034 & $1{,}3\times10^{-6}$ \\
+Compósito, sem separação & 0,0015 & 0,014 & $3{,}5\times10^{-8}$ \\
 \midrule
 \multicolumn{4}{l}{Perda avaliada em campos conhecidos (aço):} \\
-\quad solução exata & \multicolumn{3}{l}{direta $4\times10^{-16}$; escalas $2\times10^{-8}$} \\
-\quad solução sem ar ($h=0$) & \multicolumn{3}{l}{direta $5{,}8\times10^{-7}$; escalas $1{,}9$} \\
+\quad solução exata & \multicolumn{3}{l}{sem separação $4\times10^{-16}$; com $2\times10^{-8}$} \\
+\quad solução sem ar ($h=0$) & \multicolumn{3}{l}{sem separação $5{,}8\times10^{-7}$; com $1{,}9$} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{p5_pinn_ingenua_vs_escalas.png}
+\includegraphics[width=\textwidth]{p5_pinn_sem_vs_com_separacao.png}
 \caption{Aço: temperatura do GLP com as duas formulações (esquerda); histórico da perda, em que a formulação errada termina com a menor perda (centro); perda das duas formulações calculada na solução exata e numa solução sem troca com o ar (direita).}
 \label{fig:perda}
 \end{figure*}
@@ -318,8 +318,8 @@ A Tabela~\ref{tab:comp} e a Fig.~\ref{fig:comp_est} resumem a análise de sensib
 \toprule
 Caso & MAE [K] & Máx. [K] & $h$ est. & $t$ [s] \\
 \midrule
-aço, direto & 0,0063 & 0,0340 & -- & 130 \\
-comp., direto (base) & 0,0045 & 0,0170 & -- & 130 \\
+aço, problema direto & 0,0063 & 0,0340 & -- & 130 \\
+comp., problema direto (base) & 0,0045 & 0,0170 & -- & 130 \\
 comp., 300 pontos & 0,0031 & 0,0114 & -- & 75 \\
 comp., ativação $\sin$ & 0,0041 & 0,0199 & -- & 130 \\
 aço, inv., 24 leit. & 0,0071 & 0,0367 & 8,021 & 114 \\
@@ -396,7 +396,7 @@ Os resultados apontam caminhos concretos para a aplicação:
 \end{itemize}
 
 \section{Conclusão}
-Este trabalho mostrou, em simulação, que a temperatura da parede de um recipiente de GLP contém informação suficiente para estimar o consumo com um único sensor. O caminho até esse resultado expôs três armadilhas de modelagem, cada uma com uma solução quantificada. Primeiro, o líquido precisa entrar como condição de contorno capacitiva: sem ele, o equilíbrio fica correto, mas a dinâmica erra por um fator 5,5. Segundo, a capacitância global erra proporcionalmente ao número de Biot e não é adequada para recipientes de compósito (12,5\% de erro). Terceiro, no aço, a rigidez do problema ($9\times10^7$) inviabiliza a integração explícita e faz a PINN na formulação direta convergir para uma solução errada com perda 54 vezes menor que a da correta; a separação de escalas proposta resolve o problema, reduzindo o erro de 0,66 K para 0,006 K.
+Este trabalho mostrou, em simulação, que a temperatura da parede de um recipiente de GLP contém informação suficiente para estimar o consumo com um único sensor. O caminho até esse resultado expôs três armadilhas de modelagem, cada uma com uma solução quantificada. Primeiro, o líquido precisa entrar como condição de contorno capacitiva: sem ele, o equilíbrio fica correto, mas a dinâmica erra por um fator 5,5. Segundo, a capacitância global erra proporcionalmente ao número de Biot e não é adequada para recipientes de compósito (12,5\% de erro). Terceiro, no aço, a rigidez do problema ($9\times10^7$) inviabiliza a integração explícita e faz a PINN na formulação sem separação de escalas convergir para uma solução errada com perda 54 vezes menor que a da correta; a separação de escalas proposta resolve o problema, reduzindo o erro de 0,66 K para 0,006 K.
 
 Com essa formulação, a PINN identificou o coeficiente externo com erro de 0,3\% e o consumo com erro de 0,08\% em 6 h e 1,6\% em 1 h, com sensor sem viés. Um viés de 0,2 K elevou o erro para 6,8\%, o que torna a remoção do viés nos períodos sem consumo o requisito central do medidor. Os próximos passos, cada um a ser investigado isoladamente, são: $h(T_s)$ com emissividade por tipo de recipiente; consumo intermitente, com uso das recuperações para medir $hA/C$ e remover o viés; estimativa do nível do líquido; composição da mistura; fusão das estimativas de massa ao longo de vários dias; um modelo embarcado compacto; e a validação em bancada.
 
@@ -468,7 +468,7 @@ P.~de Souza Silva and D.~J. Dezan, “HeatTransferPINN: repositório da discipli
 \section{Códigos e Reprodutibilidade}
 Os códigos estão em \url{https://github.com/engnivaldop/projeto-opcao3-pinns}:
 \begin{itemize}
-\item \texttt{Projeto\_Opcao3\_Botijao\_P13.ipynb}: referência por diferenças finitas, capacitância global, PINN direta e inversa, análise de sensibilidade e estimativa de consumo (versão executada em \texttt{\_executado.ipynb});
+\item \texttt{Projeto\_Opcao3\_Botijao\_P13.ipynb}: referência por diferenças finitas, capacitância global, PINN nos problemas direto e inverso, análise de sensibilidade e estimativa de consumo (versão executada em \texttt{\_executado.ipynb});
 \item \texttt{verificacao\_independente.py} (pasta \texttt{verificacao}): método das linhas, série de autofunções, balanço de energia e Clapeyron (Fig.~\ref{fig:verif});
 \item \texttt{metodo\_passo\_a\_passo/}: coeficiente externo, modelos simplificados, rigidez e estabilidade, varredura de Biot e diagnóstico da perda (Figs.~\ref{fig:simplificado}, \ref{fig:biot} e \ref{fig:perda}).
 \end{itemize}

@@ -157,7 +157,7 @@ texto(s, Inches(0.8), Inches(3.55), Inches(11.5), Inches(1.2),
       "Problema direto, identificação de h e estimativa do consumo  ·  Projeto Individual – Opção 3",
       tam=22, cor=AMARELO)
 texto(s, Inches(0.8), Inches(5.45), Inches(8.5), Inches(1.6),
-      [("Nivaldo [Sobrenome]", 0),
+      [("Nivaldo Pereira de Souza Junior", 0),
        ("Prof. Dr. Daniel Jonas Dezan  ·  Prof. MSc. Paulo de Souza Silva", 0),
        ("3º quadrimestre de 2026", 0)], tam=18, cor=BRANCO)
 logo = retangulo(s, Inches(10.3), Inches(5.5), Inches(2.4), Inches(1.4), VERDE, linha=BRANCO,
@@ -247,36 +247,74 @@ for k, (tit, itens) in enumerate(cards):
     texto(s, cx + Inches(0.15), cy + Inches(0.65), Inches(5.8), Inches(1.95), itens, tam=16)
 
 # ============ 3. Modelagem ============
-s = novo_slide("Modelagem: o problema do GLP", "3 · Modelagem", notas=(
-    "[2:45–4:00] A parede segue a equação do calor 1D. Na face externa, convecção com o ar. A novidade está na face "
-    "interna: o GLP é um reservatório com capacidade térmica C_l que recebe calor da parede e perde ṁ·h_fg pela "
-    "evaporação. Somando tudo com temperatura uniforme, sai a capacitância global: uma exponencial com constante de "
-    "tempo de 2 horas e queda de equilíbrio de 3,2 K, proporcional ao consumo. Guardem essa fórmula do ΔT_eq."))
-imagem(s, eq("edp", r"\rho c\,\frac{\partial T}{\partial t}=k\,\frac{\partial^2 T}{\partial x^2}"),
-       Inches(0.6), Inches(1.45), h=Inches(0.85), wmax=Inches(6.3))
-imagem(s, eq("bcext", r"-k\,\frac{\partial T}{\partial x}\,\vert_{x=e}=h\,[T(e,t)-T_\infty]"),
-       Inches(0.6), Inches(2.5), h=Inches(0.75), wmax=Inches(6.3))
-imagem(s, eq("bcint", r"\frac{C_l}{A}\,\frac{dT(0,t)}{dt}=k\,\frac{\partial T}{\partial x}\,\vert_{x=0}-\frac{\dot m\,h_{fg}}{A}"),
-       Inches(0.6), Inches(3.45), h=Inches(0.85), wmax=Inches(6.3))
-texto(s, Inches(0.6), Inches(4.4), Inches(6.3), Inches(0.5),
-      "face interna: o GLP recebe calor da parede e perde ṁ·h_fg na evaporação", tam=14, cor=AZUL)
-caixa_destaque(s, Inches(0.6), Inches(5.0), Inches(6.3), Inches(1.75), [
-    ("Hipóteses: contato perfeito parede–líquido; líquido bem misturado; massa e área constantes em 6 h "
-     "(1,2 kg = 9 % da carga); propano puro; curvatura desprezada (R ≈ 180 mm ≫ e).", 0)], tam=14)
-texto(s, Inches(7.3), Inches(1.35), Inches(5.6), Inches(0.5), "Capacitância global (referência analítica)",
-      tam=19, cor=VERDE, negrito=True)
-imagem(s, eq("lumped", r"T(t)=T_\infty-\Delta T_{eq}\,(1-e^{-t/\tau})"), Inches(7.4), Inches(1.95), h=Inches(0.62), wmax=Inches(5.5))
-imagem(s, eq("tau", r"\tau=\frac{C_l+C_w}{hA}\approx 2\ \mathrm{h},\qquad \Delta T_{eq}=\frac{\dot m\,h_{fg}}{hA}\approx 3{,}2\ \mathrm{K}"),
-       Inches(7.4), Inches(2.75), h=Inches(0.75), wmax=Inches(5.5))
-tabela(s, Inches(7.35), Inches(3.85), Inches(5.6), [
+s = novo_slide("Modelagem: as equações do problema", "3 · Modelagem", notas=(
+    "[2:45–3:45] São quatro equações, numeradas no slide. (1) Dentro da parede vale a equação do calor 1D: a "
+    "temperatura de cada ponto muda conforme o calor que chega e sai por condução. (2) Na face externa, todo o calor "
+    "que chega por condução é trocado com o ar, com h de 8 W/(m²K), que já inclui a radiação. (3) A novidade está na "
+    "face interna: o GLP é um reservatório com capacidade térmica C_l; o que ele acumula é o calor que recebe da "
+    "parede menos o que a evaporação leva, ṁ vezes h_fg. (4) Se a temperatura fosse uniforme, as três equações "
+    "virariam uma só: a capacitância global. Ela dá uma exponencial com constante de tempo de 2 horas e uma queda "
+    "final de 3,2 K, proporcional ao consumo. Guardem essa fórmula do ΔT_eq: é a base do medidor.\n\n"
+    "APOIO: o esquema do slide 2 mostra a geometria (GLP à esquerda, x = 0; ar à direita, x = e). O sinal de "
+    "k·∂T/∂x em x = 0 é positivo quando o calor flui da parede para o líquido."))
+
+
+def cartao(s, x, y, w, h, numero, titulo, equacoes, linhas, cor=VERDE):
+    retangulo(s, x, y, w, h, CINZA_CLARO, forma=MSO_SHAPE.ROUNDED_RECTANGLE)
+    retangulo(s, x, y, w, Inches(0.46), cor, forma=MSO_SHAPE.ROUNDED_RECTANGLE)
+    texto(s, x + Inches(0.15), y + Inches(0.02), w - Inches(0.3), Inches(0.42), f"{numero}  {titulo}", tam=16,
+          cor=BRANCO, negrito=True, ancora=MSO_ANCHOR.MIDDLE)
+    yy = y + Inches(0.58)
+    for nome, tex, alt in equacoes:
+        imagem(s, eq(nome, tex), x + Inches(0.25), yy, h=Inches(alt), wmax=w - Inches(0.5))
+        yy += Inches(alt + 0.08)
+    texto(s, x + Inches(0.15), yy, w - Inches(0.3), y + h - yy, linhas, tam=13)
+
+
+CW, CH = Inches(6.15), Inches(2.78)
+X1, X2, Y1, Y2 = Inches(0.4), Inches(6.78), Inches(1.25), Inches(4.13)
+cartao(s, X1, Y1, CW, CH, "①", "Parede: condução transiente 1D",
+       [("edp", r"\rho c\,\frac{\partial T}{\partial t}=k\,\frac{\partial^2 T}{\partial x^2}", 0.72)],
+       ["A temperatura de cada ponto da parede muda conforme o calor que **chega e sai por condução**.",
+        "ρ densidade · c calor específico · k condutividade · x posição na espessura (0 = GLP, e = ar)"])
+cartao(s, X2, Y1, CW, CH, "②", "Face externa (x = e): troca com o ar",
+       [("bcext", r"-k\,\frac{\partial T}{\partial x}\,\vert_{x=e}=h\,[T(e,t)-T_\infty]", 0.66)],
+       ["O calor que chega à superfície por condução é **trocado com o ar** (condição de Robin).",
+        "h ≈ 8 W/(m²K): convecção natural + radiação · T∞ = 25 °C, temperatura do ar"])
+cartao(s, X1, Y2, CW, CH, "③", "Face interna (x = 0): o GLP",
+       [("bcint", r"\frac{C_l}{A}\,\frac{dT(0,t)}{dt}=k\,\frac{\partial T}{\partial x}\,\vert_{x=0}-\frac{\dot m\,h_{fg}}{A}", 0.78)],
+       ["**Acumulado no GLP = calor recebido da parede − calor levado pela evaporação.**",
+        "C_l capacidade térmica do GLP (13 kg × c_p) · A área · ṁ consumo · h_fg calor latente"],
+       cor=AZUL)
+cartao(s, X2, Y2, CW, CH, "④", "Juntando tudo: capacitância global",
+       [("lumped", r"T(t)=T_\infty-\Delta T_{eq}\,(1-e^{-t/\tau})", 0.42),
+        ("tau", r"\tau=\frac{C_l+C_w}{hA}\approx 2\ \mathrm{h},\qquad \Delta T_{eq}=\frac{\dot m\,h_{fg}}{hA}\approx 3{,}2\ \mathrm{K}", 0.52)],
+       ["Com temperatura uniforme (parede + GLP), as três viram uma.",
+        "τ tempo de resposta · **ΔT_eq queda final, proporcional a ṁ** → base do medidor"])
+
+# ============ 3a'. Parâmetros e hipóteses ============
+s = novo_slide("Modelagem: parâmetros e hipóteses", "3 · Modelagem", notas=(
+    "[3:45–4:00] Os dois materiais cobrem os dois regimes de Biot: no aço a parede é praticamente isotérmica; no "
+    "compósito há gradiente na espessura. O τ e o ΔT_eq quase não mudam, porque são dominados pelo líquido. A última "
+    "linha, e²/α, é o tempo que o calor leva para atravessar a parede: meio segundo no aço contra duas horas do "
+    "recipiente. É daí que vem a rigidez. As hipóteses estão na caixa."))
+tabela(s, Inches(0.6), Inches(1.5), Inches(7.4), [
     ["", "Aço", "Compósito"],
-    ["e  /  k [W/(m K)]", "2,5 mm / 45", "6 mm / 0,30"],
-    ["Bi = h e / k", "0,00044", "0,16"],
-    ["τ  /  ΔT_eq", "2,02 h / 3,23 K", "2,07 h / 3,23 K"],
-    ["e² / α", "0,52 s", "216 s"],
-], [2.0, 1.8, 1.8], tam=14)
-texto(s, Inches(7.35), Inches(5.95), Inches(5.6), Inches(0.8),
-      "T∞ = 25 °C · h = 8 W/(m²K) · A = 0,72 m² · 13 kg de GLP · ṁ = 0,20 kg/h · janela de 6 h", tam=13)
+    ["e / k [W/(m K)]", "2,5 mm / 45", "6 mm / 0,30"],
+    ["Bi = he/k (parede ÷ ar)", "0,00044", "0,16"],
+    ["τ / ΔT_eq", "2,02 h / 3,23 K", "2,07 h / 3,23 K"],
+    ["e²/α (calor atravessa a parede)", "0,52 s", "216 s"],
+], [3.6, 1.9, 1.9], tam=15, alt_linha=0.5)
+texto(s, Inches(0.6), Inches(4.15), Inches(7.4), Inches(0.9),
+      "T∞ = 25 °C · h = 8 W/(m²K) · A = 0,72 m² · 13 kg de GLP · ṁ = 0,20 kg/h (2,6 kW) · janela de 6 h", tam=15)
+caixa_destaque(s, Inches(8.4), Inches(1.5), Inches(4.5), Inches(3.6), [
+    ("**Hipóteses**", 0),
+    "contato perfeito parede–líquido",
+    "líquido bem misturado (temperatura única)",
+    "massa e área constantes em 6 h (1,2 kg = 9 % da carga)",
+    "propano puro",
+    "curvatura desprezada (R ≈ 180 mm ≫ e)",
+], tam=16)
 
 # ============ 3b. A referência está certa? ============
 s = novo_slide("A referência está certa? Três métodos", "3 · Modelagem", notas=(

@@ -177,42 +177,48 @@ if __name__ == "__main__":
     (PASTA / "resultados_passo5.json").write_text(json.dumps(resumo, indent=2, ensure_ascii=False))
 
     # ---------------- figuras ----------------
-    fig, ax = plt.subplots(1, 3, figsize=(17, 4.8), constrained_layout=True)
-    r_ing, r_esc, r_comp = R["ingenua_aco"], R["escalas_aco"], R["ingenua_composito"]
-    th = r_ing["t"] / 3600
-    a = ax[0]
-    a.plot(th, r_ing["T_ref"][0], "k", lw=2.6, label="referência (DF implícito)")
-    a.plot(th, r_ing["T_pinn"][0], color="#D55E00", lw=2, ls="--", label=f"PINN ingênua (MAE {r_ing['MAE']:.2f} K)")
-    a.plot(th, r_esc["T_pinn"][0], color="#0072B2", lw=2, ls=":", label=f"PINN com escalas (MAE {r_esc['MAE']:.3f} K)")
-    a.set_title("Aço: mesma rede, mesmos pontos, mesmo treino")
-    a.set_xlabel("Tempo [h]")
-    a.set_ylabel("T do GLP [°C]")
-    a.legend(fontsize=8)
+    VERSOES = {
+        "estudo": dict(pinn_ing="PINN ingênua", pinn_esc="PINN com escalas", ing="ingênua",
+                       esc="com escalas", arq="p5_pinn_ingenua_vs_escalas.png"),
+        "artigo": dict(pinn_ing="PINN sem separação", pinn_esc="PINN com separação", ing="sem separação",
+                       esc="com separação", arq="p5_pinn_sem_vs_com_separacao.png"),
+    }
+    for versao, L in VERSOES.items():
+        fig, ax = plt.subplots(1, 3, figsize=(17, 4.8), constrained_layout=True)
+        r_ing, r_esc, r_comp = R["ingenua_aco"], R["escalas_aco"], R["ingenua_composito"]
+        th = r_ing["t"] / 3600
+        a = ax[0]
+        a.plot(th, r_ing["T_ref"][0], "k", lw=2.6, label="referência (DF implícito)")
+        a.plot(th, r_ing["T_pinn"][0], color="#D55E00", lw=2, ls="--", label=f"{L['pinn_ing']} (MAE {r_ing['MAE']:.2f} K)")
+        a.plot(th, r_esc["T_pinn"][0], color="#0072B2", lw=2, ls=":", label=f"{L['pinn_esc']} (MAE {r_esc['MAE']:.3f} K)")
+        a.set_title("Aço: mesma rede, mesmos pontos, mesmo treino")
+        a.set_xlabel("Tempo [h]")
+        a.set_ylabel("T do GLP [°C]")
+        a.legend(fontsize=8)
 
-    a = ax[1]
-    a.semilogy(r_ing["steps"], r_ing["loss"], color="#D55E00", lw=2, label="ingênua — aço (errada)")
-    a.semilogy(r_esc["steps"], r_esc["loss"], color="#0072B2", lw=2, label="escalas — aço (certa)")
-    a.semilogy(r_comp["steps"], r_comp["loss"], color="#009E73", lw=2, ls="--",
-               label=f"ingênua — compósito (MAE {r_comp['MAE']:.3f} K)")
-    a.set_title("Perda total: a errada termina com a MENOR perda")
-    a.set_xlabel("iteração")
-    a.set_ylabel("perda de treino")
-    a.legend(fontsize=8)
+        a = ax[1]
+        a.semilogy(r_ing["steps"], r_ing["loss"], color="#D55E00", lw=2, label=L["ing"] + " — aço (errada)")
+        a.semilogy(r_esc["steps"], r_esc["loss"], color="#0072B2", lw=2, label=L["esc"] + " — aço (certa)")
+        a.semilogy(r_comp["steps"], r_comp["loss"], color="#009E73", lw=2, ls="--",
+                   label=f"{L['ing']} — compósito (MAE {r_comp['MAE']:.4f} K)")
+        a.set_title("Perda total: a errada termina com a MENOR perda")
+        a.set_xlabel("iteração")
+        a.set_ylabel("perda de treino")
+        a.legend(fontsize=8)
 
-    a = ax[2]
-    nomes = ["solução\ncerta", "solução\nsem ar"]
-    ing = [sum(D["ok"][0].values()), sum(D["bad"][0].values())]
-    esc = [sum(D["ok"][1].values()), sum(D["bad"][1].values())]
-    xx = np.arange(2)
-    a.bar(xx - 0.18, ing, 0.36, color="#D55E00", label="perda ingênua")
-    a.bar(xx + 0.18, esc, 0.36, color="#0072B2", label="perda com escalas")
-    a.set_yscale("log")
-    a.set_xticks(xx, [f"{n}\n(queda {q:.1f} K)" for n, q in zip(nomes, (D["queda_ok"], D["queda_bad"]))])
-    a.axhline(r_ing["loss"][-1], color="#D55E00", ls=":", lw=1)
-    a.text(1.25, r_ing["loss"][-1] * 1.5, "perda final\nda PINN ingênua", fontsize=7, color="#D55E00")
-    a.set_title("Perda calculada em campos conhecidos (aço)")
-    a.set_ylabel("perda (média dos resíduos²)")
-    a.legend(fontsize=8, loc="upper left")
-    for a in ax:
-        a.grid(alpha=0.3, which="both")
-    salvar(fig, "p5_pinn_ingenua_vs_escalas.png")
+        a = ax[2]
+        nomes = ["solução\ncerta", "solução\nsem ar"]
+        ing = [sum(D["ok"][0].values()), sum(D["bad"][0].values())]
+        esc = [sum(D["ok"][1].values()), sum(D["bad"][1].values())]
+        xx = np.arange(2)
+        a.bar(xx - 0.18, ing, 0.36, color="#D55E00", label="perda " + L["ing"])
+        a.bar(xx + 0.18, esc, 0.36, color="#0072B2", label="perda " + L["esc"])
+        a.set_yscale("log")
+        a.set_xticks(xx, [f"{n}\n(queda {q:.1f} K)" for n, q in zip(nomes, (D["queda_ok"], D["queda_bad"]))])
+        a.axhline(r_ing["loss"][-1], color="#D55E00", ls=":", lw=1.2, label="perda final da " + L["pinn_ing"])
+        a.set_title("Perda calculada em campos conhecidos (aço)")
+        a.set_ylabel("perda (média dos resíduos²)")
+        a.legend(fontsize=8, loc="upper left")
+        for a in ax:
+            a.grid(alpha=0.3, which="both")
+        salvar(fig, L["arq"])

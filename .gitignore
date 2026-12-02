@@ -9,3 +9,4 @@ artigo/*.fdb_latexmk
 artigo/*.out
 artigo/main.pdf
 artigo/overleaf_upload.zip
+.~lock.*#
