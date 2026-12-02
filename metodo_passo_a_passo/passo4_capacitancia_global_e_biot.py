@@ -49,41 +49,47 @@ if __name__ == "__main__":
     for Bi, a, b, c in zip(Bis, err_h, err_U, err_beta):
         print(f"  {Bi:8.4f}      {a:6.2f} %            {b:6.2f} %       {c:6.2f} %")
 
-    fig, ax = plt.subplots(1, 2, figsize=(13, 4.6), constrained_layout=True)
-    a = ax[0]
-    a.loglog(Bis, err_h, "o-", color="#D55E00", lw=2, label="capacitância global com h")
-    a.loglog(Bis, err_U, "s-", color="#0072B2", lw=2, label="capacitância global com U")
-    a.axvline(0.1, color="k", ls="--", lw=1)
-    a.text(0.11, 0.012, "Bi = 0,1\n(critério da aula)", fontsize=8)
-    for mat in ("aco", "composito"):
-        p = props(mat)
-        t, x, T = euler_implicito(mat)
-        e1 = 100 * np.abs(T[0] - capacitancia_global(t, mat)).max() / p["dT_eq"]
-        a.plot(p["Bi"], e1, "*", ms=16, color=CORES[mat], mec="k", label=f"{p['nome']} (Bi = {p['Bi']:.2g}): {e1:.2g} %")
-    a.axhspan(5, 200, color="#D55E00", alpha=0.07)
-    a.text(1.2e-3, 7, "erro > 5 % da queda total", fontsize=8, color="#D55E00")
-    a.set_xlabel("número de Biot (varia-se k; e = 6 mm)")
-    a.set_ylabel("erro máximo no GLP [% de ΔT_eq]")
-    a.set_title("O resultado feio: a capacitância global piora com Bi")
-    a.legend(fontsize=8, loc="upper left")
+        # versão "estudo" (com referências à aula) e versão "artigo" (termos neutros)
+    VERSOES = {
+        "estudo": dict(crit="Bi = 0,1\n(critério da aula)", t0="O resultado feio: a capacitância global piora com Bi", arq="p4_capacitancia_global_biot.png"),
+        "artigo": dict(crit='Bi = 0,1\n(critério usual)', t0='Erro da capacitância global em função de Bi', arq='p4_capacitancia_global_biot_artigo.png'),
+    }
+    for versao, L in VERSOES.items():
+        fig, ax = plt.subplots(1, 2, figsize=(13, 4.6), constrained_layout=True)
+        a = ax[0]
+        a.loglog(Bis, err_h, "o-", color="#D55E00", lw=2, label="capacitância global com h")
+        a.loglog(Bis, err_U, "s-", color="#0072B2", lw=2, label="capacitância global com U")
+        a.axvline(0.1, color="k", ls="--", lw=1)
+        a.text(0.11, 0.012, L["crit"], fontsize=8)
+        for mat in ("aco", "composito"):
+            p = props(mat)
+            t, x, T = euler_implicito(mat)
+            e1 = 100 * np.abs(T[0] - capacitancia_global(t, mat)).max() / p["dT_eq"]
+            a.plot(p["Bi"], e1, "*", ms=16, color=CORES[mat], mec="k", label=f"{p['nome']} (Bi = {p['Bi']:.2g}): {e1:.2g} %")
+        a.axhspan(5, 200, color="#D55E00", alpha=0.07)
+        a.text(1.2e-3, 7, "erro > 5 % da queda total", fontsize=8, color="#D55E00")
+        a.set_xlabel("número de Biot (varia-se k; e = 6 mm)")
+        a.set_ylabel("erro máximo no GLP [% de ΔT_eq]")
+        a.set_title(L["t0"])
+        a.legend(fontsize=8, loc="upper left")
 
-    # erro ao longo do tempo no compósito real
-    t, x, T = euler_implicito("composito")
-    U = 1 / (1 / H_EXT + pc["e"] / pc["k"])
-    b = ax[1]
-    th = t / 3600
-    b.plot(th, T[0], "k", lw=2.4, label="referência (modelo distribuído)")
-    b.plot(th, T[-1], "k", lw=1, ls="--", label="referência: superfície externa")
-    b.plot(th, capacitancia_global(t, "composito"), color="#D55E00", lw=2, label="cap. global com h")
-    b.plot(th, capacitancia_global(t, "composito", U=U), color="#0072B2", lw=2, ls=":", label="cap. global com U")
-    b.annotate(f"erro {T[0,-1]-capacitancia_global(t,'composito')[-1]:+.2f} K",
-               (6, capacitancia_global(t, "composito")[-1]), (4.2, 22.6), fontsize=9,
-               arrowprops=dict(arrowstyle="->"))
-    b.set_xlabel("Tempo [h]")
-    b.set_ylabel("Temperatura [°C]")
-    b.set_title(f"Compósito (Bi = {pc['Bi']:.2f}): a parede tem gradiente de "
-                f"{T[-1,-1]-T[0,-1]:.2f} K")
-    b.legend(fontsize=8)
-    for a in ax:
-        a.grid(alpha=0.3, which="both")
-    salvar(fig, "p4_capacitancia_global_biot.png")
+        # erro ao longo do tempo no compósito real
+        t, x, T = euler_implicito("composito")
+        U = 1 / (1 / H_EXT + pc["e"] / pc["k"])
+        b = ax[1]
+        th = t / 3600
+        b.plot(th, T[0], "k", lw=2.4, label="referência (modelo distribuído)")
+        b.plot(th, T[-1], "k", lw=1, ls="--", label="referência: superfície externa")
+        b.plot(th, capacitancia_global(t, "composito"), color="#D55E00", lw=2, label="cap. global com h")
+        b.plot(th, capacitancia_global(t, "composito", U=U), color="#0072B2", lw=2, ls=":", label="cap. global com U")
+        b.annotate(f"erro {T[0,-1]-capacitancia_global(t,'composito')[-1]:+.2f} K",
+                   (6, capacitancia_global(t, "composito")[-1]), (4.2, 22.6), fontsize=9,
+                   arrowprops=dict(arrowstyle="->"))
+        b.set_xlabel("Tempo [h]")
+        b.set_ylabel("Temperatura [°C]")
+        b.set_title(f"Compósito (Bi = {pc['Bi']:.2f}): a parede tem gradiente de "
+                    f"{T[-1,-1]-T[0,-1]:.2f} K")
+        b.legend(fontsize=8)
+        for a in ax:
+            a.grid(alpha=0.3, which="both")
+        salvar(fig, L["arq"])

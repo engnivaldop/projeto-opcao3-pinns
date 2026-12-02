@@ -222,12 +222,16 @@ Cap. global ($U$) & \multicolumn{2}{c}{21,9329} & \multicolumn{2}{c}{21,5591} \\
 \end{figure*}
 
 \subsection{Por que o líquido precisa estar na condição de contorno}
-Uma simplificação tentadora é tratar a evaporação como uma geração de calor negativa distribuída na parede, com a face interna adiabática, sem representar o líquido. A Fig.~\ref{fig:simplificado} mostra o resultado no compósito. O equilíbrio é o mesmo, pois $\Delta T_{eq}=\dot m h_{fg}/(hA)$ não depende da capacidade térmica. A dinâmica, porém, passa a ser governada só pela parede, com $\tau=C_w/(hA)=0{,}38$ h em vez de 2,07 h: um fator 5,5. Aos 30 min, o modelo simplificado prevê 22,50 $^\circ$C, contra 24,28 $^\circ$C do modelo completo, e o erro máximo chega a 1,94 K. A falha é traiçoeira, porque o valor final está correto e o erro aparece justamente no transitório, que é o que o sensor registra durante o consumo. A capacitância global sem termo de fonte é ainda pior: com o recipiente inicialmente em equilíbrio, ela prevê temperatura constante.
+Antes do modelo completo, o problema foi resolvido com dois modelos clássicos de condução transiente, para verificar se eles bastariam.
+
+\emph{(A) Capacitância global sem termo de fonte.} O corpo é tratado como um único nó de temperatura uniforme que troca calor por convecção, $C\,dT/dt=hA\,(T_\infty-T)$, com solução $\theta/\theta_0=e^{-t/\tau}$ \cite{incropera2017}. É o modelo padrão para o aquecimento ou resfriamento de um corpo imerso em um fluido quando $Bi<0{,}1$. Ele não se aplica aqui porque não tem como representar a evaporação: o recipiente parte do equilíbrio ($\theta_0=0$), e o modelo prevê temperatura constante, enquanto o GLP esfria cerca de 3,5 K em 6 h.
+
+\emph{(B) Parede plana com geração volumétrica e face adiabática}, resolvida por diferenças finitas explícitas com $Fo=0{,}2$ \cite{incropera2017}. É o tratamento usual de uma fonte ou sumidouro de calor no interior de um sólido, com a face adiabática representando um plano de simetria. Aplicado ao recipiente, o consumo vira uma geração negativa $\dot q=-\dot m h_{fg}/(Ae)$ distribuída na parede, e o líquido não aparece no modelo. Ele não se aplica porque o calor é retirado do líquido, e não da parede. A Fig.~\ref{fig:simplificado} mostra o resultado no compósito. O equilíbrio é o mesmo, pois $\Delta T_{eq}=\dot m h_{fg}/(hA)$ não depende da capacidade térmica. A dinâmica, porém, passa a ser governada só pela parede, com $\tau=C_w/(hA)=0{,}38$ h em vez de 2,07 h: um fator 5,5. Aos 30 min, o modelo B prevê 22,50 $^\circ$C, contra 24,28 $^\circ$C do modelo completo, e o erro máximo chega a 1,94 K. A falha é traiçoeira, porque o valor final está correto e o erro aparece justamente no transitório, que é o que o sensor registra durante o consumo. O mesmo esquema explícito aplicado ao modelo completo reproduz a referência implícita em $1{,}9\times10^{-4}$ K: o erro do modelo B está na física, e não no método numérico.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.84\textwidth]{p1_modelo_da_aula.png}
-\caption{Compósito: modelo completo (líquido na condição de contorno) comparado com dois modelos simplificados --- (A) capacitância global sem fonte e (B) geração negativa na parede com face adiabática. O modelo B acerta o equilíbrio e erra a dinâmica por um fator 5,5.}
+\includegraphics[width=0.84\textwidth]{p1_modelos_simplificados.png}
+\caption{Compósito: modelo completo (líquido na condição de contorno) comparado com dois modelos clássicos --- (A) capacitância global sem fonte e (B) parede com geração volumétrica negativa e face adiabática. O modelo B acerta o equilíbrio e erra a dinâmica por um fator 5,5.}
 \label{fig:simplificado}
 \end{figure*}
 
@@ -236,7 +240,7 @@ A Fig.~\ref{fig:biot} varre o número de Biot alterando apenas a condutividade d
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.84\textwidth]{p4_capacitancia_global_biot.png}
+\includegraphics[width=0.84\textwidth]{p4_capacitancia_global_biot_artigo.png}
 \caption{Erro da capacitância global em função do número de Biot, com $h$ e com o coeficiente global $U$ (esquerda), e temperaturas no compósito, $Bi=0{,}16$ (direita).}
 \label{fig:biot}
 \end{figure*}
