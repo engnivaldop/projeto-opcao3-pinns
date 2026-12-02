@@ -104,7 +104,7 @@ O calor retirado do líquido é $\dot m h_{fg}$. Com o poder calorífico inferio
 \begin{equation}
 \log_{10}P\,[\mathrm{bar}]=4{,}53678-\frac{1149{,}36}{T\,[\mathrm{K}]+24{,}906}. \label{eq:antoine}
 \end{equation}
-O GLP comercial é uma mistura de propano e butano. Para o n-butano, os coeficientes são $A=4{,}35576$, $B=1175{,}581$ e $C=-2{,}071$, válidos entre 272,66 e 425 K \cite{nist,das1973}. Pela lei de Raoult, $P=x_pP_p^{sat}+x_bP_b^{sat}$ e a fração de propano no vapor é $y_p=x_pP_p^{sat}/P$. Como o butano tem pressão de saturação menor, o propano puro fornece um limite superior para a pressão, e o vapor retirado é mais rico em propano que o líquido. A equação de Clapeyron, $h_{fg}=T\,(v_v-v_l)\,dP^{sat}/dT$, permite conferir o calor latente adotado a partir de \eqref{eq:antoine}.
+A equação de Clapeyron, $h_{fg}=T\,(v_v-v_l)\,dP^{sat}/dT$, permite conferir o calor latente adotado a partir de \eqref{eq:antoine}.
 
 \section{Metodologia}
 
@@ -378,8 +378,8 @@ Com a temperatura do GLP reconstruída, a pressão segue de \eqref{eq:antoine}: 
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=\columnwidth]{fig09_antoine_raoult.png}
-\caption{Pressão de vapor do propano e do n-butano (Antoine, conferida com CoolProp) e de misturas pela lei de Raoult (esquerda); fração de propano no vapor (direita).}
+\includegraphics[width=\columnwidth]{fig09_antoine_propano.png}
+\caption{Pressão de saturação do propano pela equação de Antoine \eqref{eq:antoine}. A faixa destacada é a da temperatura do GLP no ensaio de 6 h no aço, em que a pressão cai de 9,53 para 8,81 bar ($dP/dT\approx0{,}24$ bar/K a 25~$^\circ$C).}
 \label{fig:antoine}
 \end{figure}
 
@@ -458,13 +458,10 @@ R.~J. LeVeque, \emph{Finite Difference Methods for Ordinary and Partial Differen
 E.~Hairer and G.~Wanner, \emph{Solving Ordinary Differential Equations II: Stiff and Differential-Algebraic Problems}, 2nd~ed. Berlin, Germany: Springer, 1996.
 
 \bibitem{nist}
-P.~J. Linstrom and W.~G. Mallard, Eds., \emph{NIST Chemistry WebBook, NIST Standard Reference Database Number 69}. Gaithersburg, MD, USA: National Institute of Standards and Technology, doi: 10.18434/T4D303. Propano (CAS 74-98-6) e n-butano (CAS 106-97-8), parâmetros da equação de Antoine. [Online]. Disponível: \url{https://webbook.nist.gov}. Acesso em: 2 dez. 2026.
+P.~J. Linstrom and W.~G. Mallard, Eds., \emph{NIST Chemistry WebBook, NIST Standard Reference Database Number 69}. Gaithersburg, MD, USA: National Institute of Standards and Technology, doi: 10.18434/T4D303. Propano (CAS 74-98-6), parâmetros da equação de Antoine. [Online]. Disponível: \url{https://webbook.nist.gov}. Acesso em: 2 dez. 2026.
 
 \bibitem{helgeson1967}
 N.~L. Helgeson and B.~H. Sage, ``Latent heat of vaporization of propane,'' \emph{J. Chem. Eng. Data}, vol.~12, no.~1, pp. 47--49, 1967, doi: 10.1021/je60032a015.
-
-\bibitem{das1973}
-T.~R. Das, C.~O. Reed, Jr., and P.~T. Eubank, ``PVT surface and thermodynamic properties of n-butane,'' \emph{J. Chem. Eng. Data}, vol.~18, no.~3, pp. 244--253, 1973, doi: 10.1021/je60058a002.
 
 \bibitem{bell2014}
 I.~H. Bell, J.~Wronski, S.~Quoilin, and V.~Lemort, “Pure and pseudo-pure fluid thermophysical property evaluation and the open-source thermophysical property library {CoolProp},” \emph{Ind. Eng. Chem. Res.}, vol.~53, no.~6, pp. 2498--2508, 2014.
@@ -479,7 +476,7 @@ P.~de Souza Silva and D.~J. Dezan, “HeatTransferPINN: repositório da discipli
 Os códigos estão em \url{https://github.com/engnivaldop/projeto-opcao3-pinns}:
 \begin{itemize}
 \item \texttt{Projeto\_Opcao3\_Botijao\_P13.ipynb}: referência por diferenças finitas, capacitância global, PINN direta e inversa, análise de sensibilidade e estimativa de consumo (versão executada em \texttt{\_executado.ipynb});
-\item \texttt{verificacao\_independente.py} (pasta \texttt{verificacao}): método das linhas, série de autofunções, balanço de energia, Antoine, Raoult e Clapeyron (Figs.~\ref{fig:verif} e \ref{fig:antoine});
+\item \texttt{verificacao\_independente.py} (pasta \texttt{verificacao}): método das linhas, série de autofunções, balanço de energia e Clapeyron (Fig.~\ref{fig:verif}); \texttt{fig\_antoine\_propano.py}: pressão de vapor do propano (Fig.~\ref{fig:antoine});
 \item \texttt{metodo\_passo\_a\_passo/}: coeficiente externo, modelos simplificados, rigidez e estabilidade, varredura de Biot e diagnóstico da perda (Figs.~\ref{fig:simplificado}, \ref{fig:biot} e \ref{fig:perda}).
 \end{itemize}
 
