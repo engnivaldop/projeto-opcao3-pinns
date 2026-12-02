@@ -89,7 +89,7 @@ T(t)=T_\infty-\Delta T_{eq}\left(1-e^{-t/\tau}\right), \label{eq:lumped}
 com $\tau=C/(hA)$ e $\Delta T_{eq}=\dot m h_{fg}/(hA)$. A Eq.~\eqref{eq:lumped} é a base do medidor: no equilíbrio, a queda de temperatura é proporcional ao consumo, com sensibilidade $\partial\dot m/\partial T=hA/h_{fg}=0{,}062$ kg/h por kelvin. Quando a parede oferece resistência, o calor atravessa a condução ($e/k$) e a convecção ($1/h$) em série; substituir $h$ pelo coeficiente global $U=(1/h+e/k)^{-1}$ incorpora essa resistência, mas não a capacidade distribuída da parede. A razão entre as duas resistências é o número de Biot, $Bi=he/k$.
 
 \subsection{Solução analítica por série de autofunções}
-O problema \eqref{eq:edp}--\eqref{eq:bcint} é linear e admite solução exata, usada aqui como verificação. Com $\xi=x/e$ e $\theta=T-T_\infty$, o regime permanente é linear na espessura,
+O problema \eqref{eq:edp}--\eqref{eq:bcint} é linear e admite solução exata por separação de variáveis \cite{incropera2017,carslaw1959}, usada aqui como verificação. Com $\xi=x/e$ e $\theta=T-T_\infty$, o regime permanente é linear na espessura,
 \begin{equation}
 \theta_{ss}(\xi)=-\frac{q}{h}-\frac{q\,e}{k}(1-\xi),\qquad q=\frac{\dot m h_{fg}}{A}.
 \end{equation}
@@ -97,7 +97,7 @@ A parte transiente $w=\theta-\theta_{ss}$ é expandida em autofunções $X_n(\xi
 \begin{equation}
 -\beta\sin\beta-r\beta^2\cos\beta+Bi\,(\cos\beta-r\beta\sin\beta)=0. \label{eq:caract}
 \end{equation}
-Como o autovalor aparece na condição de contorno da face interna, as autofunções são ortogonais com o produto interno $\langle f,g\rangle=\int_0^1 fg\,d\xi+r f(0)g(0)$. Para $Bi\to0$, o primeiro autovalor satisfaz $\beta_1^2\approx Bi/(1+r)$, e o primeiro modo recupera a capacitância global \eqref{eq:lumped}. A Seção~\ref{sec:biot} quantifica como essa aproximação se degrada quando $Bi$ cresce.
+Como o autovalor aparece na condição de contorno da face interna, situação clássica de um sólido em contato com um fluido bem misturado de capacidade finita \cite{carslaw1959}, as autofunções são ortogonais com o produto interno $\langle f,g\rangle=\int_0^1 fg\,d\xi+r f(0)g(0)$. Para $Bi\to0$, o primeiro autovalor satisfaz $\beta_1^2\approx Bi/(1+r)$, e o primeiro modo recupera a capacitância global \eqref{eq:lumped}, da mesma forma que a aproximação de um termo da parede plana com convecção \cite{incropera2017}. A Seção~\ref{sec:biot} quantifica como essa aproximação se degrada quando $Bi$ cresce.
 
 \subsection{Termodinâmica do GLP}
 O calor retirado do líquido é $\dot m h_{fg}$. Com o poder calorífico inferior do propano (46,35 MJ/kg), o consumo de 0,20 kg/h corresponde a 2,6 kW, valor típico de um queimador doméstico. A pressão no recipiente é a pressão de saturação na temperatura do líquido, dada para o propano pela equação de Antoine, com coeficientes ajustados pelo NIST \cite{nist} aos dados de Helgeson e Sage \cite{helgeson1967} e válidos entre 277,6 e 360,8 K (4 a 88~$^\circ$C), faixa que contém toda a operação estudada:
@@ -443,6 +443,9 @@ F.~P. Incropera, D.~P. DeWitt, T.~L. Bergman, and A.~S. Lavine, \emph{Fundamenta
 
 \bibitem{churchill1975}
 S.~W. Churchill and H.~H.~S. Chu, “Correlating equations for laminar and turbulent free convection from a vertical plate,” \emph{Int. J. Heat Mass Transfer}, vol.~18, no.~11, pp. 1323--1329, 1975.
+
+\bibitem{carslaw1959}
+H.~S. Carslaw and J.~C. Jaeger, \emph{Conduction of Heat in Solids}, 2nd~ed. Oxford, U.K.: Clarendon Press, 1959.
 
 \bibitem{leveque2007}
 R.~J. LeVeque, \emph{Finite Difference Methods for Ordinary and Partial Differential Equations}. Philadelphia, PA, USA: SIAM, 2007.
