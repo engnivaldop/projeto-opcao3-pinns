@@ -1,11 +1,5 @@
 # Medidor virtual de consumo de GLP por temperatura de parede: motivação e raciocínio
 
-> **Para quem for usar este documento em outra conversa:** este texto reúne a motivação do autor e todo o raciocínio construído durante o desenvolvimento do Projeto Opção 3 (UFABC, disciplina *Tópicos Especiais de Energia – Transferência de Calor utilizando PINNs*, 3º quadrimestre de 2026). Ele serve de base para redigir um artigo. A Seção 9 indica o grau de confiança de cada número: o que foi simulado no notebook, o que é estimativa de ordem de grandeza e o que ainda precisa ser confirmado.
->
-> Arquivos de referência no repositório:
-> - `Projeto_Opcao3_Botijao_P13_executado.ipynb`: notebook com resultados; a Seção 10 detalha a continuidade.
-> - `fig01` … `fig07`: figuras.
-
 ---
 
 ## 1. Motivação
@@ -195,10 +189,10 @@ A balança é adequada como **referência de laboratório**, embora seja inviáv
 |---|---|
 | **Simulado no notebook** (dados sintéticos, modelo 1D, propano puro, $h$ constante) | erros de PINN direta e inversa, erro do bônus com 6 h, 1 h e viés de 0,2 K; $\tau\approx2$ h; $\Delta T_{eq}\approx3{,}2$ K; ~1,3·10⁸ passos explícitos |
 | **Estimativa de ordem de grandeza** (contas de verificação, não simuladas) | $h_{conv}\approx2{,}1$ e $h_{rad}\approx5{,}4$ W/(m²K); fração radiativa ~70%; consumo fantasma ~9 kg/mês **sem correção** (motiva o auto-zero; com zero diário de 0,02 K, ~0,9 kg/mês); atraso térmico noturno ~1 K; espalhamento axial ~10 cm (aço) e ~1 cm (compósito); pulso de ~0,3 W e tabela de K/W; $C$ cheio e com 2 kg; 1 kg ≈ 2 cm de nível; contraste passivo de "alguns kelvin" |
-| **A confirmar em fonte primária** | limite de potência para componentes pequenos da ABNT NBR IEC 60079-11 (da ordem de 1,3 W para T4); classificação de área de centrais de GLP (ABNT NBR 13523 e NBR IEC 60079-10-1); requisitos INMETRO para equipamentos Ex; emissividade da pintura padrão; capacidade de vaporização natural por tipo de recipiente |
+| **Itens mapeados para refino dos estudos e números** | limite de potência para componentes pequenos da ABNT NBR IEC 60079-11 (da ordem de 1,3 W para T4); classificação de área de centrais de GLP (ABNT NBR 13523 e NBR IEC 60079-10-1); requisitos INMETRO para equipamentos Ex; emissividade da pintura padrão; capacidade de vaporização natural por tipo de recipiente |
 | **Conhecimento de campo do autor** (premissas de mercado, não demonstradas) | inviabilidade da balança em recipientes transportáveis; tanques comerciais em abrigos; padrão de consumo residencial concentrado; repintura padronizada a cada reenvase; condensação como indicador de subdimensionamento |
 
-## 10. Sugestão de enquadramento para o artigo
+## 10. Sugestão de enquadramento para um futuro artigo adicional
 
 - **Problema:** medição de consumo de GLP em recipientes transportáveis e tanques comerciais é cara ou não é robusta em campo (medidores de vazão, balanças).
 - **Hipótese:** a assinatura térmica da parede, interpretada por um modelo físico identificado offline (PINN), permite estimar consumo, massa restante e regime de operação com sensores de temperatura de baixo custo.
