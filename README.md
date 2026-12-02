@@ -9,5 +9,7 @@ Disciplina: Tópicos Especiais de Energia – Transferência de Calor utilizando
 - `MOTIVACAO_E_RACIOCINIO_ARTIGO.md` – motivação e raciocínio do medidor virtual de consumo de GLP (base para artigo).
 - `CONFERENCIA_REQUISITOS.md` – conferência item a item do enunciado, verificação das equações e erros corrigidos.
 - `verificacao/` – verificação independente da referência (método das linhas, série de autofunções, balanço de energia) e das propriedades do GLP (Antoine, Raoult, Clapeyron, CoolProp).
+- `metodo_passo_a_passo/` – o método contado em ordem: o modelo e o método da aula aplicados ao botijão, onde cada um erra (com números e figuras) e a correção funcionando, mais as formas de validar. Rode com `.venv` (torch, deepxde).
+- `EQUACOES_FORA_DA_AULA.md` – equações e variáveis do projeto que não foram vistas em aula.
 - `artigo/` – artigo IEEE em LaTeX (`main.tex`, pronto para o Overleaf).
 - `apresentacao/` – apresentação de ~15 min (`.pptx` com notas do orador e `.pdf`), gerada por `gerar_apresentacao.py`.

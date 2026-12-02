@@ -375,7 +375,25 @@ s = novo_slide("PINN direta e a armadilha da perda baixa", "5 · Resultados", no
     "[7:45–9:00] Com separação de escalas, a PINN reproduz a referência com erro médio de milésimos de kelvin nos dois "
     "materiais. No aço ela coincide com a capacitância global; no compósito, aparece o gradiente de meio grau na "
     "parede. O resultado mais didático está à direita: a formulação ingênua, com a mesma rede e o mesmo treinamento, "
-    "terminou com perda baixa e erro de 0,66 K, 20 % da queda. Perda baixa não garante solução correta."))
+    "terminou com perda baixa e erro de 0,66 K, 20 % da queda. Perda baixa não garante solução correta.\n\n"
+    "APOIO — POR QUE PERDA BAIXA NÃO GARANTE SOLUÇÃO CERTA (para perguntas; detalhes em metodo_passo_a_passo/):\n"
+    "1) A perda é um número absoluto. No aço, na formulação ingênua, os termos que carregam a física são da ordem "
+    "de 10⁻⁴: a face externa pede ∂θ/∂ξ = −Bi·θ com Bi ≈ 4·10⁻⁴, e os coeficientes Fo_f ≈ 4·10⁴ e Γ ≈ 8·10³ "
+    "dividem os outros termos. Ao quadrado, a física inteira vale ~10⁻⁸ na perda.\n"
+    "2) Teste sem treinar: calculei a perda numa solução absurda em que o ar não repõe calor nenhum (h = 0; o GLP "
+    "cai 9,6 K em vez de 3,1 K). Perda ingênua dessa solução absurda: 5,8·10⁻⁷. Perda com separação de escalas da "
+    "mesma solução: 1,9, ou seja, 3 milhões de vezes maior. Na formulação ingênua, apagar a convecção quase não custa nada.\n"
+    "3) A PINN ingênua terminou com perda 2,3·10⁻⁸ e erro de 0,66 K; a correta, com escalas, terminou com 1,3·10⁻⁶. "
+    "A errada tem perda 54 vezes MENOR. Ela desenha uma reta de 25 °C até 21,9 °C: acerta o ponto final e erra o "
+    "caminho em até 1 K. A diferença de perda entre a errada e a certa é da ordem de 10⁻⁸, então o otimizador não "
+    "tem gradiente que o puxe para a resposta física.\n"
+    "4) Controle: a mesma PINN ingênua no compósito (Fo_f = 100, Γ = 22, nada extremo) acerta, com MAE de 0,0015 K. "
+    "Logo, não é bug: é a rigidez do aço.\n"
+    "5) A separação de escalas, θ = θ_l + δ·φ com δ = h_nom·e/k, divide cada equação pelo seu tamanho natural. "
+    "O termo do ar vira ∂φ/∂ξ + λθ com λ ≈ 0,8 (ordem 1), e os coeficientes ficam entre 4 e 23. Errar a física "
+    "passa a custar caro em qualquer termo.\n"
+    "Frase final: a perda só é confiável quando os termos físicos são de ordem 1, e sempre comparo com uma "
+    "referência independente (DF implícito, BDF e série analítica)."))
 imagem(s, PROJ / "fig03_direto_composito.png", Inches(0.35), Inches(1.3), w=Inches(6.6))
 imagem(s, PROJ / "fig04_ingenua_vs_escalas.png", Inches(7.1), Inches(1.3), w=Inches(5.95))
 tabela(s, Inches(7.15), Inches(3.45), Inches(5.9), [
@@ -396,7 +414,18 @@ s = novo_slide("Inverso (h) e estudos comparativos", "5 · Resultados", notas=(
     "sensor na superfície bastaram para identificar h com 0,3 % de erro, partindo de um chute 25 % acima. A rede ainda "
     "reconstrói a temperatura do GLP, que não é medida. Nos estudos: 300 ou 1000 pontos dão erro semelhante; tanh e "
     "seno são equivalentes porque ambas têm derivada segunda, e ReLU não serviria; com 6 leituras o erro em h sobe para "
-    "2 %; e outra semente muda h em 0,1 %. No aço, a PINN só reproduz a capacitância global."))
+    "2 %; e outra semente muda h em 0,1 %. No aço, a PINN só reproduz a capacitância global.\n\n"
+    "APOIO — POR QUE SENO NA COMPARAÇÃO DE ATIVAÇÕES (se perguntarem):\n"
+    "O caso-base usa tanh, como nas aulas. O seno entra só no estudo (c), que o enunciado exige (compósito direto: "
+    "MAE 0,0041 K com seno × 0,0045 K com tanh, ambos em 130 s; Tabela III e Fig. 6).\n"
+    "ReLU: derivada segunda nula, não representa ∂²θ/∂ξ². Sigmoide: é um tanh deslocado e reescalado, "
+    "σ(z) = [1 + tanh(z/2)]/2, então a comparação não traria informação. GELU: pensada para redes de linguagem, "
+    "quase linear para entradas grandes, pouca tradição em PINNs.\n"
+    "Seno: infinitamente derivável e com derivadas que não saturam. Além disso, a solução exata deste problema é "
+    "uma soma de senos e cossenos (autofunções X_n = cos βξ − rβ sen βξ). É usada em PINNs e redes implícitas "
+    "(SIREN, Sitzmann et al., 2020) e está disponível no DeepXDE.\n"
+    "Conclusão: as duas empataram. A ativação mudou o erro em ~10 %; a formulação (separação de escalas) mudou "
+    "em 100 vezes."))
 imagem(s, PROJ / "fig05_inverso_h.png", Inches(0.35), Inches(1.3), w=Inches(12.6))
 tabela(s, Inches(0.45), Inches(4.85), Inches(8.0), [
     ["Estudo (compósito)", "Variação", "Resultado"],
