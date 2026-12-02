@@ -20,7 +20,7 @@ Os artigos da pasta `Papers/` foram tratados como leitura de apoio, e não como 
 - **Adaptado:** a ideia foi vista, mas o projeto a estende de forma que exige explicação.
 - **Novo:** não aparece no material de aula.
 
-A coluna **No artigo?** indica se o `main.tex` já apresenta e explica a equação:
+A coluna **No artigo?** indica se o `main.tex` já apresenta e explica a equação (numeração da versão reescrita em 02/12/2026, como estudo de problema real):
 - ✅ explicada;
 - ⚠️ citada só por valor numérico ou nome;
 - ❌ ausente (está só no notebook, na Seção 10 ou no documento de motivação).
@@ -34,8 +34,8 @@ A coluna **No artigo?** indica se o `main.tex` já apresenta e explica a equaç�
 | 1.1 | $\rho c\,\partial T/\partial t = k\,\partial^2T/\partial x^2$ | $\partial T/\partial t=\alpha\,\partial^2T/\partial x^2$ (Aula 03-P3) | Visto | ✅ Eq. 1 |
 | 1.2 | $-k\,\partial T/\partial x\big|_{x=e} = h[T(e,t)-T_\infty]$ | mesma condição convectiva (Aula 03-P1 e P3) | Visto | ✅ Eq. 2 |
 | 1.3 | $\dfrac{C_l}{A}\dfrac{dT(0,t)}{dt} = k\,\dfrac{\partial T}{\partial x}\Big|_{x=0} - \dfrac{\dot m h_{fg}}{A}$ | em $x=0$ só havia simetria (adiabática), $\partial T/\partial x=0$ | **Novo**: condição de contorno dinâmica, com capacidade térmica concentrada e sumidouro de energia | ✅ Eq. 3 |
-| 1.4 | $C\,\dfrac{dT}{dt} = hA(T_\infty-T) - \dot m h_{fg}$, com $C=C_l+C_w$ | capacitância global **sem fonte** (decaimento livre, $\theta/\theta_0=e^{-t/\tau_t}$) | **Adaptado**: EDO não homogênea, com termo de evaporação e capacidade de dois corpos | ✅ Eq. 4 |
-| 1.5 | $T(t)=T_\infty-\Delta T_{eq}\,(1-e^{-t/\tau})$, com $\Delta T_{eq}=\dot m h_{fg}/(hA)$ | só a exponencial de decaimento | **Adaptado**: solução com regime permanente não nulo | ✅ Eq. 4 |
+| 1.4 | $C\,\dfrac{dT}{dt} = hA(T_\infty-T) - \dot m h_{fg}$, com $C=C_l+C_w$ | capacitância global **sem fonte** (decaimento livre, $\theta/\theta_0=e^{-t/\tau_t}$) | **Adaptado**: EDO não homogênea, com termo de evaporação e capacidade de dois corpos | ✅ Eq. 6 |
+| 1.5 | $T(t)=T_\infty-\Delta T_{eq}\,(1-e^{-t/\tau})$, com $\Delta T_{eq}=\dot m h_{fg}/(hA)$ | só a exponencial de decaimento | **Adaptado**: solução com regime permanente não nulo | ✅ Eq. 6 |
 | 1.6 | $\tau = C/(hA)$ | $\tau_t=\rho VC/(hA_s)=R_tC_t$ | Visto (com $C$ total) | ✅ |
 | 1.7 | $U=(1/h+e/k)^{-1}$ | $Bi=R_{cond}/R_{conv}$ e parede composta em série (Aula 03-P1) | **Adaptado**: coeficiente global usado para corrigir a capacitância global | ✅ |
 | 1.8 | Razão entre a queda na parede e a queda no ar $= Bi$ (resistências em série com o mesmo fluxo) | definição de $Bi$ como razão de resistências | Adaptado | ✅ |
@@ -44,14 +44,14 @@ A coluna **No artigo?** indica se o `main.tex` já apresenta e explica a equaç�
 
 | # | Equação / método | O que a aula tinha | Status | No artigo? |
 |---|---|---|---|---|
-| 2.1 | **Euler implícito** com $\Delta t=2$ s | só Euler **explícito**, com $Fo=0{,}2$ escolhido | **Novo** | ⚠️ citado, sem a equação discreta |
-| 2.2 | Limite de estabilidade do explícito, $Fo=\alpha\Delta t/\Delta x^2\le 0{,}5$ | a aula define $Fo$ e usa 0,2, mas **não enuncia o limite** | **Novo** (o notebook diz que a Aula 03 usa $Fo\le0{,}5$; a aula só usa 0,2) | ⚠️ |
-| 2.3 | Nó interno: $\left(\dfrac{\rho c\Delta x}{2}+\dfrac{C_l}{A}\right)\dfrac{dT_0}{dt}=k\dfrac{T_1-T_0}{\Delta x}-\dfrac{\dot m h_{fg}}{A}$ | contorno pelo **nó fantasma** ($T_{-1}=T_1$ e $T_N$ extrapolado) | **Novo**: balanço em volume de controle de meia célula | ⚠️ descrito em palavras |
+| 2.1 | **Euler implícito** com $\Delta t=2$ s | só Euler **explícito**, com $Fo=0{,}2$ escolhido | **Novo** | ✅ Eq. 11 |
+| 2.2 | Limite de estabilidade do explícito, $Fo=\alpha\Delta t/\Delta x^2\le 0{,}5$ | a aula define $Fo$ e usa 0,2, mas **não enuncia o limite** | **Novo** (o notebook diz que a Aula 03 usa $Fo\le0{,}5$; a aula só usa 0,2) | ✅ Seção III-B |
+| 2.3 | Nó interno: $\left(\dfrac{\rho c\Delta x}{2}+\dfrac{C_l}{A}\right)\dfrac{dT_0}{dt}=k\dfrac{T_1-T_0}{\Delta x}-\dfrac{\dot m h_{fg}}{A}$ | contorno pelo **nó fantasma** ($T_{-1}=T_1$ e $T_N$ extrapolado) | **Novo**: balanço em volume de controle de meia célula | ✅ (equação sem número, Seção III-B) |
 | 2.4 | Nó externo: $\dfrac{\rho c\Delta x}{2}\dfrac{dT_{N-1}}{dt}=k\dfrac{T_{N-2}-T_{N-1}}{\Delta x}-h(T_{N-1}-T_\infty)$ | idem | **Novo** | ⚠️ |
 | 2.5 | Método das linhas com integrador **BDF** (201 nós) | sistema $d\mathbf T/dt=\mathbf F(\mathbf T)$ (Aula 03-P3) e `solve_ivp` com RK45 (Blasius) | **Adaptado**: BDF é um integrador para problemas rígidos, não visto | ✅ citado, com referência |
 | 2.6 | Regime permanente $\theta_{ss}(\xi)=-\dfrac{q}{h}-\dfrac{qe}{k}(1-\xi)$, com $q=\dot m h_{fg}/A$ | perfil linear estacionário (Aula 03-P1) | Adaptado | ✅ |
 | 2.7 | Autofunções $X_n=\cos\beta_n\xi-r\beta_n\sin\beta_n\xi$, decaimento $e^{-\beta_n^2\alpha t/e^2}$ | só séries com condição de Dirichlet (seno, Aulas 00/07; Laplace 2D, Aula 08-01) | **Novo** | ✅ |
-| 2.8 | Equação característica $-\beta\sin\beta-r\beta^2\cos\beta+Bi(\cos\beta-r\beta\sin\beta)=0$ | — | **Novo**: autovalor na condição de contorno | ✅ Eq. 6 |
+| 2.8 | Equação característica $-\beta\sin\beta-r\beta^2\cos\beta+Bi(\cos\beta-r\beta\sin\beta)=0$ | — | **Novo**: autovalor na condição de contorno | ✅ Eq. 8 |
 | 2.9 | Ortogonalidade com peso, $\langle f,g\rangle=\int_0^1fg\,d\xi+r\,f(0)g(0)$, com $r=C_l/(A\rho ce)$ | — | **Novo** | ✅ |
 | 2.10 | Limite $Bi\to0$: $\beta_1^2\approx Bi/(1+r)$ recupera a capacitância global | — | **Novo** | ✅ |
 | 2.11 | Balanço global de energia, $\Delta E = Q_{ar}-Q_{evap}$ | — | **Novo** (critério de verificação) | ✅ citado |
@@ -67,12 +67,12 @@ A coluna **No artigo?** indica se o `main.tex` já apresenta e explica a equaç�
 | 3.5 | $\Gamma=kAt_f/(eC_l)$ | — | **Novo**: acoplamento parede–líquido | ✅ |
 | 3.6 | $Q=\dot m h_{fg}t_f/(C_l\Delta T_{ref})$ | — | **Novo**: intensidade do sumidouro | ✅ |
 | 3.7 | **Separação de escalas** $\theta=\theta_l(s)+\delta\,\varphi(\xi,s)$, com $\delta=h_{nom}e/k$ | — | **Novo**: contribuição central do trabalho | ✅ |
-| 3.8 | Equações reescaladas com $Fo_f\delta$, $\Gamma\delta$ e $\lambda=h/h_{nom}$ | — | **Novo** | ✅ Eq. 10 e Apêndice B |
+| 3.8 | Equações reescaladas com $Fo_f\delta$, $\Gamma\delta$ e $\lambda=h/h_{nom}$ | — | **Novo** | ✅ Eq. 14 e Apêndice B |
 | 3.9 | Saída transformada $\theta=s(u+\delta\xi v)$, $\theta_l=su$ (rede com duas saídas) | *hard constraints* apenas como conceito (slides da Aula 06); exemplos com uma saída | **Adaptado**: restrição forte específica e duas saídas | ✅ |
 | 3.10 | Resíduo extra $\partial\theta_l/\partial\xi=0$ | — | **Novo** | ✅ |
-| 3.11 | $\mathcal L=\mathcal L_{EDP}+\mathcal L_{\theta_l}+\mathcal L_{ext}+\mathcal L_{int}+\mathcal L_{dados}$ | $\mathcal L=\lambda_f\mathcal L_{PDE}+\lambda_b\mathcal L_{BC}+\lambda_i\mathcal L_{IC}$ e $\mathcal L_{dados}$ | Visto (com termos novos) | ✅ Eq. 11 |
+| 3.11 | $\mathcal L=\mathcal L_{EDP}+\mathcal L_{\theta_l}+\mathcal L_{ext}+\mathcal L_{int}+\mathcal L_{dados}$ | $\mathcal L=\lambda_f\mathcal L_{PDE}+\lambda_b\mathcal L_{BC}+\lambda_i\mathcal L_{IC}$ e $\mathcal L_{dados}$ | Visto (com termos novos) | ✅ Eq. 15 |
 | 3.12 | Incógnita escalada $\lambda=h/h_{nom}$ ou $\mu=\dot m/\dot m_{nom}$ | $\overline C=CL^2/\Delta T_{dados}$ treinável (Aula 08-03) | Adaptado | ✅ |
-| 3.13 | Ativação $\sin$ | sigmoide, $\tanh$, ReLU e GELU (aula de ANNs); os códigos usam só $\tanh$ | **Novo**: $\sin$ não é apresentada em aula | ⚠️ sem a definição nem a justificativa (periodicidade) |
+| 3.13 | Ativação $\sin$ | sigmoide, $\tanh$, ReLU e GELU (aula de ANNs); os códigos usam só $\tanh$ | **Novo**: $\sin$ não é apresentada em aula | ✅ justificada na Seção III-D |
 | 3.14 | Glorot uniforme, Adam, L-BFGS, ruído gaussiano, semente | todos presentes | Visto | ✅ |
 | 3.15 | MAE e erro máximo | MAE aparece na Aula 00 e no enunciado | Visto | ✅ |
 
@@ -82,11 +82,11 @@ A coluna **No artigo?** indica se o `main.tex` já apresenta e explica a equaç�
 |---|---|---|---|
 | 4.1 | Calor de evaporação $\dot Q_{evap}=\dot m\,h_{fg}$ | **Novo**: calor latente não foi tratado em aula | ✅ |
 | 4.2 | Potência do queimador $P=\dot m\cdot PCI$ ($PCI=46{,}35$ MJ/kg, 0,20 kg/h → 2,6 kW) | **Novo** | ✅ |
-| 4.3 | Antoine: $\log_{10}P=A-B/(T+C)$ | **Novo** | ✅ Eq. 7 |
+| 4.3 | Antoine: $\log_{10}P=A-B/(T+C)$ | **Novo** | ✅ Eq. 9 |
 | 4.4 | Raoult: $P=x_pP_p^{sat}+x_bP_b^{sat}$, $y_p=x_pP_p^{sat}/P$ | **Novo** | ✅ |
 | 4.5 | Clapeyron: $h_{fg}=T(v_v-v_l)\,dP^{sat}/dT$ | **Novo** | ✅ |
 | 4.6 | Sensibilidade $\partial\dot m/\partial T = hA/h_{fg}$ (0,062 kg/h por K) | **Novo** (derivada de 1.5) | ✅ valor |
-| 4.7 | Consumo fantasma $= (hA/h_{fg})\cdot b\cdot t$, com viés $b$ | **Novo** | ⚠️ só o valor (9 kg/mês) |
+| 4.7 | Consumo fantasma $= (hA/h_{fg})\cdot b\cdot t$, com viés $b$ | **Novo** | ⚠️ só o valor (9 kg/mês), Seção IV-H |
 
 ## 5. Coeficiente de transferência de calor externo (fora do escopo das aulas)
 
@@ -94,10 +94,10 @@ Nas aulas, $h$ é sempre dado. A convecção natural aparece só como tema de re
 
 | # | Equação | Status | No artigo? |
 |---|---|---|---|
-| 5.1 | $h=h_{conv}(\Delta T)+h_{rad}(T_s)$ | **Novo** | ⚠️ em texto |
-| 5.2 | $Ra=g\beta\Delta T L^3/(\nu\alpha_{ar})$ | **Novo** | ⚠️ só o valor, $Ra\approx3\times10^7$ |
-| 5.3 | Churchill–Chu (laminar): $Nu=0{,}68+\dfrac{0{,}670\,Ra^{1/4}}{[1+(0{,}492/Pr)^{9/16}]^{4/9}}$, com $h_{conv}=Nu\,k_{ar}/L$ | **Novo** | ⚠️ citada, sem a equação |
-| 5.4 | $h_{rad}=\varepsilon\sigma(T_s^2+T_{viz}^2)(T_s+T_{viz})\approx4\varepsilon\sigma T^3$ | **Novo** | ⚠️ só o valor (5,3 W/(m²K)) |
+| 5.1 | $h=h_{conv}(\Delta T)+h_{rad}(T_s)$ | **Novo** | ✅ Seção II-B |
+| 5.2 | $Ra=g\beta\Delta T L^3/(\nu\alpha_{ar})$ | **Novo** | ✅ Seção II-B |
+| 5.3 | Churchill–Chu (laminar): $Nu=0{,}68+\dfrac{0{,}670\,Ra^{1/4}}{[1+(0{,}492/Pr)^{9/16}]^{4/9}}$, com $h_{conv}=Nu\,k_{ar}/L$ | **Novo** | ✅ Eq. 4 |
+| 5.4 | $h_{rad}=\varepsilon\sigma(T_s^2+T_{viz}^2)(T_s+T_{viz})\approx4\varepsilon\sigma T^3$ | **Novo** | ✅ Eq. 5 |
 | 5.5 | Escalas $h_{conv}\propto\Delta T^{1/4}$ e $h_{rad}\propto T^3$ | **Novo** | ✅ em texto |
 | 5.6 | Resistência interna: $T_{parede}-T_l = q/h_{int}$ (0,09 a 0,26 K para $h_{int}$ de 100 a 300 W/(m²K)) | **Novo** | ✅ em texto |
 
@@ -197,12 +197,7 @@ As variáveis que só mudaram de nome em relação à aula ficam de fora: $e$ co
 
 ## 8. Observações para o artigo
 
-1. **Explicar ou citar as equações marcadas com ⚠️.** As mais importantes para quem conhece só o conteúdo de aula são:
-   - o Euler implícito e o volume de controle de meia célula (2.1 a 2.4);
-   - a fórmula de Churchill–Chu e o $h_{rad}$ linearizado (5.3 e 5.4), que justificam $h=8$ W/(m²K);
-   - a definição da ativação $\sin$ (3.13).
-
-   Elas cabem em poucas linhas ou num apêndice.
+1. **Equações marcadas com ⚠️.** Na versão reescrita do artigo (02/12/2026), o Euler implícito, o volume de controle do nó interno, Churchill–Chu, $h_{rad}$ e a justificativa da ativação $\sin$ passaram a ser explicados. Restam como ⚠️ apenas o nó externo (2.4, descrito em palavras) e a fórmula do consumo fantasma (4.7, só o valor).
 2. **Corrigir uma afirmação imprecisa no notebook** (Seção 2): "A Aula 03 utiliza Euler explícito com $Fo\le0{,}5$". A aula usa $Fo=0{,}2$ e não enuncia o limite de estabilidade. O correto seria algo como "a Aula 03 usa Euler explícito; a estabilidade exige $Fo\le0{,}5$ \[referência\]".
 3. **Contribuições originais em relação ao curso.** As equações marcadas como **Novo** nas Seções 1 a 3 dão o argumento de originalidade:
    - a condição de contorno com capacidade concentrada e sumidouro (1.3);

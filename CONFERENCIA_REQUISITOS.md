@@ -1,6 +1,6 @@
 # Conferência do projeto: requisitos, raciocínio e equações
 
-Esta conferência foi feita em 30/11/2026 e se baseia no enunciado `projeto_pinns_transcal.pdf` (Opção 3).
+Esta conferência foi feita em 30/11/2026 e se baseia no enunciado `projeto_pinns_transcal.pdf` (Opção 3). As referências ao artigo foram atualizadas em 02/12/2026, depois que o artigo foi reescrito como estudo de um problema real (os requisitos continuam atendidos; a seção de estudos comparativos passou a se chamar "Sensibilidade da PINN").
 
 ## 1. Requisitos do enunciado
 
@@ -10,19 +10,19 @@ Esta conferência foi feita em 30/11/2026 e se baseia no enunciado `projeto_pinn
 |---|---|---|
 | Problema físico e equação governante | notebook, Seção 1; artigo, Seção II-A | ✅ |
 | Condições de contorno e condição inicial | notebook, Seção 1; artigo, Eqs. (2)–(3) | ✅ |
-| Grandezas conhecidas e desconhecidas | notebook, Seções 6 e 8; artigo, Seção III-C | ✅ |
+| Grandezas conhecidas e desconhecidas | notebook, Seções 6 e 8; artigo, Seção III-E | ✅ |
 | Escolha dos pontos de colocação e dos dados | 1000 pontos no domínio e 200 nas faces; sensor na face externa, com leituras uniformes no tempo | ✅ |
-| Construção da função de perda | artigo, Eq. (11) (explicitada no artigo) | ✅ |
+| Construção da função de perda | artigo, Eq. (15) (explicitada no artigo) | ✅ |
 | Comparação com a referência | MAE e erro máximo na malha 41 × 361 | ✅ |
-| Limitações do treinamento | rigidez e formulação ingênua; artigo, Seções IV-F e IV-G | ✅ |
+| Limitações do treinamento | rigidez e formulação ingênua; artigo, Seções IV-E e IV-J | ✅ |
 
 ### Versões direta e inversa
 
 | Requisito | Onde está | Situação |
 |---|---|---|
-| Direta com Bi < 0,1, comparada com capacitância global | aço, Bi = 0,00044 (Fig. 2) | ✅ |
-| Direta com Bi > 0,1, comparada com DF ou solução analítica | compósito, Bi = 0,16, com DF e com série analítica (Figs. 3 e 8) | ✅ |
-| Inversa: identificar h com k e α conhecidos | Seção 6 (Fig. 5) | ✅ |
+| Direta com Bi < 0,1, comparada com capacitância global | aço, Bi = 0,00044 (Fig. 5) | ✅ |
+| Direta com Bi > 0,1, comparada com DF ou solução analítica | compósito, Bi = 0,16, com DF e com série analítica (Figs. 1 e 6) | ✅ |
+| Inversa: identificar h com k e α conhecidos | notebook, Seção 6; artigo, Seção IV-F (Fig. 8) | ✅ |
 | Temperaturas da identificação amostradas da referência | `sensores()` interpola a referência DF e acrescenta ruído | ✅ |
 
 ### Estudos comparativos obrigatórios
@@ -33,30 +33,30 @@ Esta conferência foi feita em 30/11/2026 e se baseia no enunciado `projeto_pinn
 | (b) Duas quantidades de temperaturas medidas | 6 × 24 | ✅ |
 | (c) Duas funções de ativação | tanh × sin, com discussão sobre as derivadas | ✅ |
 | (d) Bi abaixo e acima de 0,1 | aço × compósito | ✅ |
-| Interpretação de custo, estabilidade e qualidade física | artigo, Seção IV-E | ✅ |
+| Interpretação de custo, estabilidade e qualidade física | artigo, Seção IV-G | ✅ |
 | Repetir com outra semente (recomendado) | semente 2024 no inverso | ✅ |
 
 ### Resultados mínimos
 
 | Requisito | Onde está | Situação |
 |---|---|---|
-| Perfis em diferentes instantes | Figs. 2 e 3 (quatro instantes) | ✅ |
+| Perfis em diferentes instantes | Figs. 5 e 6 (quatro instantes) | ✅ |
 | Temperatura no centro e na superfície | face interna, que faz o papel do centro, e face externa | ✅ (*) |
-| Comparação com capacitância global | Figs. 1, 2 e 8 | ✅ |
-| Comparação com DF ou analítica | Figs. 2, 3 e 8 | ✅ |
-| Mapas espaço-temporais | Figs. 2 e 3 | ✅ |
+| Comparação com capacitância global | Figs. 1, 4 e 5 | ✅ |
+| Comparação com DF ou analítica | Figs. 1, 5 e 6 | ✅ |
+| Mapas espaço-temporais | Figs. 5 e 6 | ✅ |
 | Erro da PINN | mapas de erro, MAE e erro máximo | ✅ |
-| Evolução e valor final do parâmetro | Figs. 5 e 6 | ✅ |
-| Influência de pontos, ativação e dados | Tabela III e Fig. 6 | ✅ |
+| Evolução e valor final do parâmetro | Figs. 8 e 9 | ✅ |
+| Influência de pontos, ativação e dados | Tabela IV e Fig. 9 | ✅ |
 
-(*) A parede não é simétrica. O ponto mais distante da superfície convectiva é a face interna, e o artigo explica essa equivalência.
+(*) A parede não é simétrica. O ponto mais distante da superfície convectiva é a face interna, e o artigo explica essa equivalência (Seção IV-D).
 
 ### Formato de entrega
 
 | Requisito | Situação |
 |---|---|
 | Relatório no formato IEEE em duas colunas, com Introdução, Fundamentação, Metodologia, Resultados, Conclusão, Referências e Apêndices | ✅ `artigo/main.tex` |
-| Repositório com notebooks, códigos, gráficos e o relatório em PDF | ⚠️ falta o PDF final. Ele sai do Overleaf depois do envio das figuras reais (ver `artigo/LEIA-ME.md`). |
+| Repositório com notebooks, códigos, gráficos e o relatório em PDF | ✅ `artigo/Artigo_Opcao3_Botijao_P13.pdf`, compilado localmente com as figuras reais (falta só o sobrenome) |
 | Código organizado: referência, treino, avaliação e estudos | ✅ |
 | Nome completo do estudante | ⚠️ falta preencher `[Sobrenome]` no artigo e na capa dos slides |
 
@@ -71,8 +71,8 @@ O script `verificacao/verificacao_independente.py` produz a saída gravada em `v
 | Conservação de energia | ΔE × (Q_ar − Q_evap) | resíduo relativo de 5·10⁻⁸ |
 | Capacitância global (analítica) | a série com Bi → 0 recupera o 1º modo | aço: 0,001 K de diferença |
 | Compósito × capacitância global | capacitância com U = 1/(1/h + e/k) | erro cai de 0,40 K para 0,018 K |
-| Adimensionalização (Eq. 10) | substituição simbólica (SymPy) | conferida |
-| Separação de escalas (Eq. 12) | derivação manual (Apêndice B do artigo) e leitura do código | conferida |
+| Adimensionalização (Eq. 12) | substituição simbólica (SymPy) | conferida |
+| Separação de escalas (Eq. 14) | derivação manual (Apêndice B do artigo) e leitura do código | conferida |
 | Grupos Bi, τ, ΔT_eq, Fo_f e Γ | recálculo independente | conferidos |
 | h_fg = 335 kJ/kg e c_p,l = 2700 J/(kg K) | CoolProp: 335,7 kJ/kg e 2719 J/(kg K) a 25 °C | coerentes |
 | Equação de Antoine (NIST) | CoolProp | diferença de 0,1 % a 22–25 °C |
@@ -101,7 +101,7 @@ Nenhum resultado numérico do notebook mudou, porque as três correções eram s
 
 ### O modelo não ignora nada que o invalide
 
-Os efeitos abaixo foram omitidos e estão discutidos no artigo (Seção IV-G):
+Os efeitos abaixo foram omitidos e estão discutidos no artigo (Seção IV-J):
 
 - **Resistência térmica do lado do líquido (h_int):** é a omissão mais relevante.
   - Com h_int entre 100 e 300 W/(m²K), a diferença entre a parede e o líquido seria de 0,09 a 0,26 K, e τ aumentaria de 3 a 8 %.
