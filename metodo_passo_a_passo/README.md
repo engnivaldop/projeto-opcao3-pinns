@@ -4,6 +4,8 @@ Esta pasta conta o trabalho em ordem: **primeiro com os elementos da aula, depoi
 - um script independente, que gera os números e as figuras;
 - uma seção deste texto com o que foi tentado, onde o modelo erra, por que erra, a correção e como validar.
 
+> **Sobre as menções à "aula":** neste texto e nos scripts, "aula", "Aula 03", "Aula 08" e expressões como "modelo da aula" ou "critério da aula" referem-se ao material da disciplina *Tópicos Especiais de Energia – Transferência de Calor utilizando PINNs* (UFABC, 3º quadrimestre de 2026), disponibilizado no repositório [HeatTransferPINN](https://github.com/Paulo-de-Souza/HeatTransferPINN), do Prof. Paulo de Souza Silva. A numeração das aulas segue a desse repositório.
+
 ```bash
 cd metodo_passo_a_passo
 ../.venv/bin/python passo0_coeficiente_h.py           # ~1 s

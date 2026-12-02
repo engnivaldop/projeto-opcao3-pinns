@@ -10,3 +10,6 @@ artigo/*.out
 artigo/main.pdf
 artigo/overleaf_upload.zip
 .~lock.*#
+
+# material pessoal do seminário (não versionar)
+seminario/
